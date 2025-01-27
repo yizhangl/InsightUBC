@@ -1,0 +1,8 @@
+{
+	"title": "missing where",
+	"input": {
+		"123": 12345
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}
