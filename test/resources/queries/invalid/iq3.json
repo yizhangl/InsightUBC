@@ -1,0 +1,18 @@
+{
+	"title": "wrong format with missing option",
+	"input": {
+		"WHERE": {
+			"NOT": {
+				"OR": [
+					{
+						"GT": {
+							"sections_avg": 2
+						}
+					}
+				]
+			}
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

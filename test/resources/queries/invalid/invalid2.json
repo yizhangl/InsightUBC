@@ -1,0 +1,6 @@
+{
+	"title": "not json",
+	"input": 12345,
+	"errorExpected": true,
+	"expected": "InsightError"
+}

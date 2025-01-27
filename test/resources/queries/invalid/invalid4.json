@@ -1,0 +1,6 @@
+{
+	"title": "invalid input",
+	"input": "invalid",
+	"errorExpected": true,
+	"expected": "InsightError"
+}

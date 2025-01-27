@@ -1,0 +1,19 @@
+{
+	"title": "empty string for dataset",
+	"input": {
+		"WHERE": {
+			"LT": {
+				"_sections_avg": 60
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"_sections_dept",
+				"_sections_avg"
+			],
+			"ORDER": "_sections_avg"
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}
