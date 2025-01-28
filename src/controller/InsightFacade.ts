@@ -1,6 +1,7 @@
 import { IInsightFacade, InsightDataset, InsightDatasetKind, InsightError, InsightResult } from "./IInsightFacade";
 import * as fs from "node:fs";
 import JSZip from "jszip";
+
 //import JSON = Mocha.reporters.JSON;
 
 /**
@@ -67,8 +68,7 @@ export default class InsightFacade implements IInsightFacade {
 	}
 
 	public async listDatasets(): Promise<InsightDataset[]> {
-		// TODO: Remove this once you implement the methods!
-		throw new Error(`InsightFacadeImpl::listDatasets is unimplemented!`);
+		return Array.from(this.datasets.values()).map((database) => database.info);
 	}
 
 	private loadDatasets(): void {
