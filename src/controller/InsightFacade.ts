@@ -74,20 +74,21 @@ export default class InsightFacade implements IInsightFacade {
 			throw new InsightError(`Invalid id: ${id}`);
 		}
 
-		// check if dataset exist
+		// check if dataset exist in memory
 		if (!this.datasets.has(id)) {
 			throw new NotFoundError(`Dataset with id: ${id} not exist in memory`);
 		}
+		// delete in memory
+		this.datasets.delete(id);
 
+		// check if dataset exist in disk, if so delete it
 		const folder = `./data/${id}.json`;
 		try {
-			this.datasets.delete(id);
 			if (!fs.existsSync(folder)) {
 				throw new NotFoundError(`Not find this dataset on disk`);
 			} else {
 				fs.unlinkSync(folder);
 			}
-			// fs.writeFileSync(`./data/${id}.json`, JSON.stringify(dataset));
 		} catch (err) {
 			throw new InsightError(`Failed to remove dataset to disk: ${err}`);
 		}
