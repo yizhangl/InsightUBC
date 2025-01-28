@@ -1,7 +1,13 @@
-import { IInsightFacade, InsightDataset, InsightDatasetKind, InsightError, InsightResult } from "./IInsightFacade";
+import {
+	IInsightFacade,
+	InsightDataset,
+	InsightDatasetKind,
+	InsightError,
+	InsightResult,
+	NotFoundError,
+} from "./IInsightFacade";
 import * as fs from "node:fs";
 import JSZip from "jszip";
-
 //import JSON = Mocha.reporters.JSON;
 
 /**
@@ -48,7 +54,9 @@ export default class InsightFacade implements IInsightFacade {
 			}
 
 			const datasetInfo: InsightDataset = { id, kind, numRows: sections.length };
+			// add dataset to memory
 			this.datasets.set(id, { info: datasetInfo, data: sections });
+			// add dataset to disk
 			this.saveDatasetToDisk(id, { info: datasetInfo, data: sections });
 
 			return Array.from(this.datasets.keys());
@@ -59,7 +67,31 @@ export default class InsightFacade implements IInsightFacade {
 
 	public async removeDataset(id: string): Promise<string> {
 		// TODO: Remove this once you implement the methods!
-		throw new Error(`InsightFacadeImpl::removeDataset() is unimplemented! - id=${id};`);
+		// throw new Error(`InsightFacadeImpl::removeDataset() is unimplemented! - id=${id};`);
+
+		// check if dataset with valid id
+		if (!id.match(/^[^_]+$/) || id.trim().length === 0) {
+			throw new InsightError(`Invalid id: ${id}`);
+		}
+
+		// check if dataset exist
+		if (!this.datasets.has(id)) {
+			throw new NotFoundError(`Dataset with id: ${id} not exist in memory`);
+		}
+
+		const folder = `./data/${id}.json`;
+		try {
+			this.datasets.delete(id);
+			if (!fs.existsSync(folder)) {
+				throw new NotFoundError(`Not find this dataset on disk`);
+			} else {
+				fs.unlinkSync(folder);
+			}
+			// fs.writeFileSync(`./data/${id}.json`, JSON.stringify(dataset));
+		} catch (err) {
+			throw new InsightError(`Failed to remove dataset to disk: ${err}`);
+		}
+		return id;
 	}
 
 	public async performQuery(query: unknown): Promise<InsightResult[]> {
