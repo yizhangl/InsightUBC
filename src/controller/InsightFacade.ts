@@ -22,6 +22,8 @@ interface InsightDatabase {
 	data: any;
 }
 
+
+
 export default class InsightFacade implements IInsightFacade {
 	private datasets: Map<string, InsightDatabase>; // string is the id
 
@@ -101,6 +103,11 @@ export default class InsightFacade implements IInsightFacade {
 
 	public async performQuery(query: unknown): Promise<InsightResult[]> {
 		// TODO: Remove this once you implement the methods!
+
+		//throw new Error(`InsightFacadeImpl::performQuery() is unimplemented! - query=${query};`);
+		if (!this.validQuey(query)) {
+			throw new InsightError("Not Valid Query");
+		}
 		throw new Error(`InsightFacadeImpl::performQuery() is unimplemented! - query=${query};`);
 	}
 
@@ -192,5 +199,13 @@ export default class InsightFacade implements IInsightFacade {
 			"Audit",
 		];
 		return sectionRequiredFields.every((field) => field in section);
+	}
+
+	private validQuey(query: any):boolean {
+		if (query === null) return false;
+		if (!("WHERE" in query) || !("OPTIONS" in query)) return false;
+		//if (!validWhere(query)) return false;
+		//if (!validOPtions(query)) return false;
+		return false;
 	}
 }
