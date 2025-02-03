@@ -6,9 +6,10 @@ import {
 	InsightResult,
 	NotFoundError,
 } from "./IInsightFacade";
-import * as fs from "node:fs";
+// import * as fs from "node:fs";
 import JSZip from "jszip";
 //import JSON = Mocha.reporters.JSON;
+import fs from "fs-extra";
 
 /**
  * This is the main programmatic entry point for the project.
@@ -24,9 +25,12 @@ interface InsightDatabase {
 export default class InsightFacade implements IInsightFacade {
 	private datasets: Map<string, InsightDatabase>; // string is the id
 
+	// @ts-ignore
 	constructor() {
 		this.datasets = new Map();
+		// @ts-ignore
 		this.loadDatasets();
+		// const fs = require('fs-extra');
 	}
 
 	public async addDataset(id: string, content: string, kind: InsightDatasetKind): Promise<string[]> {
@@ -57,7 +61,7 @@ export default class InsightFacade implements IInsightFacade {
 			// add dataset to memory
 			this.datasets.set(id, { info: datasetInfo, data: sections });
 			// add dataset to disk
-			this.saveDatasetToDisk(id, { info: datasetInfo, data: sections });
+			await this.saveDatasetToDisk(id, { info: datasetInfo, data: sections });
 
 			return Array.from(this.datasets.keys());
 		} catch (err) {
@@ -74,21 +78,21 @@ export default class InsightFacade implements IInsightFacade {
 			throw new InsightError(`Invalid id: ${id}`);
 		}
 
-		// check if dataset exist in memory
+		// check if dataset exist
 		if (!this.datasets.has(id)) {
 			throw new NotFoundError(`Dataset with id: ${id} not exist in memory`);
 		}
-		// delete in memory
-		this.datasets.delete(id);
 
-		// check if dataset exist in disk, if so delete it
 		const folder = `./data/${id}.json`;
+
 		try {
-			if (!fs.existsSync(folder)) {
+			this.datasets.delete(id);
+			if (!fs.pathExistsSync(folder)) {
 				throw new NotFoundError(`Not find this dataset on disk`);
 			} else {
 				fs.unlinkSync(folder);
 			}
+			// fs.writeFileSync(`./data/${id}.json`, JSON.stringify(dataset));
 		} catch (err) {
 			throw new InsightError(`Failed to remove dataset to disk: ${err}`);
 		}
@@ -97,9 +101,6 @@ export default class InsightFacade implements IInsightFacade {
 
 	public async performQuery(query: unknown): Promise<InsightResult[]> {
 		// TODO: Remove this once you implement the methods!
-		if (!query) {
-			false;
-		}
 		throw new Error(`InsightFacadeImpl::performQuery() is unimplemented! - query=${query};`);
 	}
 
@@ -109,13 +110,12 @@ export default class InsightFacade implements IInsightFacade {
 
 	private loadDatasets(): void {
 		const folder = "./data";
-		if (!fs.existsSync(folder)) return;
-
-		const files = fs.readdirSync(folder);
+		if (!fs.pathExistsSync(folder)) return;
+		const files = fs.readJSONSync(folder);
 		for (const file of files) {
 			if (file.endsWith(".json")) {
 				try {
-					const data = JSON.parse(fs.readFileSync("./data/" + file, "utf-8"));
+					const data = JSON.parse(fs.readJsonSync("./data/" + file));
 					this.datasets.set(data.id, data);
 				} catch (err) {
 					throw new InsightError(`Failed to load dataset from disk: ${err}`);
@@ -158,13 +158,11 @@ export default class InsightFacade implements IInsightFacade {
 		return sections.flat(); // flatten the array
 	}
 
-	private saveDatasetToDisk(id: string, dataset: InsightDatabase): void {
+	private async saveDatasetToDisk(id: string, dataset: InsightDatabase): Promise<void> {
 		const folder = "./data";
 		try {
-			if (!fs.existsSync(folder)) {
-				fs.mkdirSync(folder);
-			}
-			fs.writeFileSync(`./data/${id}.json`, JSON.stringify(dataset));
+			fs.ensureDirSync(folder);
+			fs.writeJsonSync(`./data/${id}.json`, JSON.stringify(dataset));
 		} catch (err) {
 			throw new InsightError(`Failed to save dataset to disk: ${err}`);
 		}
