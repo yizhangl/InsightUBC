@@ -9,6 +9,7 @@ import {
 // import * as fs from "node:fs";
 import JSZip from "jszip";
 import fs from "fs-extra";
+import { KeyUtil } from "../util/KeyUtil";
 
 /**
  * This is the main programmatic entry point for the project.
@@ -20,8 +21,6 @@ interface InsightDatabase {
 	info: InsightDataset;
 	data: any;
 }
-
-
 
 export default class InsightFacade implements IInsightFacade {
 	private datasets: Map<string, InsightDatabase>; // string is the id
@@ -95,13 +94,19 @@ export default class InsightFacade implements IInsightFacade {
 		return id;
 	}
 
+	/*
+	Incorrectly formatted query → InsightError
+	Dataset not added (in memory or on disk) → InsightError
+	Query references multiple datasets → InsightError
+	Result exceeds size limit → ResultTooLargeError
+	*/
 	public async performQuery(query: unknown): Promise<InsightResult[]> {
-		// TODO: Remove this once you implement the methods!
-
-		//throw new Error(`InsightFacadeImpl::performQuery() is unimplemented! - query=${query};`);
+		// Step 1: Check if query is valid
 		if (!this.validQuey(query)) {
 			throw new InsightError("Not Valid Query");
 		}
+		// Step 2: Perform query
+		// Step 3: Return result
 		throw new Error(`InsightFacadeImpl::performQuery() is unimplemented! - query=${query};`);
 	}
 
@@ -212,11 +217,33 @@ export default class InsightFacade implements IInsightFacade {
 		return sectionRequiredFields.every((field) => field in section);
 	}
 
-	private validQuey(query: any):boolean {
+	private validQuey(query: any): boolean {
 		if (query === null) return false;
 		if (!("WHERE" in query) || !("OPTIONS" in query)) return false;
-		//if (!validWhere(query)) return false;
-		//if (!validOPtions(query)) return false;
+		// if (!validWhere(query)) return false;
+		if (!this.validOptions(query)) return false;
 		return false;
+	}
+
+	private validOptions(query: any): boolean {
+		if (!("COLUMNS" in query.OPTIONS) || query.OPTIONS.COLUMNS.length === 0) return false;
+		if (!this.validateColumns(query.OPTIONS.COLUMNS)) return false;
+		if ("ORDER" in query.OPTIONS && typeof query.OPTIONS.ORDER === "string")
+			return this.validateOrder(query.OPTIONS.ORDER, query.OPTIONS.COLUMNS);
+		return true;
+	}
+
+	private validateColumns(columns: string[]): boolean {
+		// check if all keys are valid
+		return columns
+			.map((key) => {
+				return KeyUtil.isKey(key);
+			})
+			.every((k) => k);
+	}
+
+	private validateOrder(order: string, columns: string[]): boolean {
+		if (!columns.includes(order)) return false; // order key must be in columns
+		return true;
 	}
 }
