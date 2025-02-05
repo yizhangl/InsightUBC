@@ -4,7 +4,7 @@ import {
 	InsightDatasetKind,
 	InsightError,
 	InsightResult,
-	NotFoundError,
+	NotFoundError, ResultTooLargeError,
 } from "./IInsightFacade";
 // import * as fs from "node:fs";
 import JSZip from "jszip";
@@ -28,6 +28,7 @@ interface InsightDatabase {
 
 export default class InsightFacade implements IInsightFacade {
 	private datasets: Map<string, InsightDatabase>; // string is the id
+	private static RESULT_LIMIT = 5000;
 
 	constructor() {
 		this.datasets = new Map();
@@ -237,10 +238,51 @@ export default class InsightFacade implements IInsightFacade {
 		return false;
 	}
 
-	private validWhere(query: any): boolean {
+	private validWhere(where: any): boolean {
 		// TODO: validate WHERE. OMG, it's soooooo complicated
+		// return true;
+		if (where === null || where !== "objecr") return false;
+		if (Object.keys(where).length === 0) return true;
+
+		return this.validFilter(where);
+	}
+
+	private validFilter(where: any): boolean {
+		if ("AND" in where || "OR" in where) {
+			return Array.isArray(where.AND || where.OR) && (where.AND || where.OR).every(this.validFilter.bind(this))
+		}
+
+		if ("NOT" in where) {
+			return Array.isArray(where.NOT) && (where.NOT).every(this.validFilter.bind(this))
+		}
+
+		if ("LT" in where || "GT" in where || "EQ" in where) {
+			const MCOMPARATOR = where.LT || where.GT || where.EQ;
+			if (MCOMPARATOR === null) return false;
+
+			const keys = Object.keys(MCOMPARATOR);
+			if (keys.length !== 1) return false;
+			if (typeof keys[0] !== 'number') return false;
+
+			const mfield = /^[^_]+_(avg|pass|fail|audit|year)$/;
+			if (!mfield.test(keys[0])) return false;
+		}
+
+		if ("IS" in where) {
+			const SCOMPARISON = where.IS;
+			if (SCOMPARISON === null) return false;
+
+			const keys = Object.keys(SCOMPARISON);
+			if (keys.length !== 1) return false;
+			if (typeof keys[0] !== 'string') return false;
+
+			const sfield = /^[^_]+_(dept|id|instructor|title|uuid)$/;
+			if (!sfield.test(keys[0])) return false;
+		}
+
 		return true;
 	}
+
 
 	private validOptions(query: any): boolean {
 		if (!("COLUMNS" in query.OPTIONS) || query.OPTIONS.COLUMNS.length === 0) return false;
@@ -264,8 +306,60 @@ export default class InsightFacade implements IInsightFacade {
 		return true;
 	}
 
-	private performQueryHelper(query: any, data: InsightDatabase): InsightResult[] {
+	private performQueryHelper(query: any, data: any): InsightResult[] {
 		// TODO: perform query helper
+		const filterWhereData = this.filterData(data, query.where);
+		const filterOptionsData = this.getfilteredDataOptions(filterWhereData, query.options);
+
+		if (filterOptionsData.length > InsightFacade.RESULT_LIMIT) {
+			throw new ResultTooLargeError();
+		}
 		return [];
+	}
+
+	private filterData(data: any[], where: any): any[] {
+		if (Object.keys(where).length === 0) return data;
+		return data.filter((item) => {
+			if ("AND" in where) {
+				return where.AND.every((subFilter: any) => {
+					return this.filterData([item], subFilter).length>0 ;
+				})
+			}
+
+			if ("OR" in where) {
+				return where.OR.some((subFilter: any) => {
+					return this.filterData([item], subFilter).length>0 ;
+				})
+			}
+
+			if ("GT" in where || "LT" in where || "EQ" in where) {
+				const MCOMPARATOR = where.GT || where.LT || where.EQ;
+				const key = Object.keys(MCOMPARATOR)[0];
+				const value = MCOMPARATOR[key];
+
+				if (!item.hasOwnProperty(key)) return false;
+				if ("GT" in where) return item[key] < value;
+				if ("LT" in where) return item[key] > value;
+				if ("EQ" in where) return item[key] = value;
+			}
+
+			if("IS" in where) {
+				const SCOMPARISON = where.IS;
+				const key = Object.keys(SCOMPARISON)[0];
+				const value = SCOMPARISON[key];
+				const regex = new RegExp("^" + value.replace(/\*/g, ".*") + "$");
+
+				if (!item.hasOwnProperty(key)) return false;
+				return regex.test(item[key]);
+			}
+
+			if("NOT" in where) {
+				return !this.filterData([item], where.NOT). length;
+			}
+		})
+	}
+
+	private getfilteredDataOptions(filterWhereData: any[], options: any): InsightResult[] {
+		return filterWhereData;
 	}
 }
