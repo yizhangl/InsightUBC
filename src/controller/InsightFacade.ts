@@ -16,6 +16,10 @@ import { KeyUtil } from "../util/KeyUtil";
  * Method documentation is in IInsightFacade
  *
  */
+// create a global const variable
+export class Constants {
+	public static readonly DATASETID = "sections";
+}
 
 interface InsightDatabase {
 	info: InsightDataset;
@@ -102,12 +106,20 @@ export default class InsightFacade implements IInsightFacade {
 	*/
 	public async performQuery(query: unknown): Promise<InsightResult[]> {
 		// Step 1: Check if query is valid
-		if (!this.validQuey(query)) {
+		if (!this.validQuery(query)) {
 			throw new InsightError("Not Valid Query");
 		}
 		// Step 2: Perform query
-		// Step 3: Return result
-		throw new Error(`InsightFacadeImpl::performQuery() is unimplemented! - query=${query};`);
+		const data = this.datasets.get(Constants.DATASETID);
+		if (!data) {
+			throw new InsightError("Dataset not found");
+		}
+		try {
+			// Step 3: Return result
+			return this.performQueryHelper(query, data);
+		} catch (err) {
+			throw new InsightError(`Failed to perform query: ${err}`);
+		}
 	}
 
 	public async listDatasets(): Promise<InsightDataset[]> {
@@ -217,12 +229,17 @@ export default class InsightFacade implements IInsightFacade {
 		return sectionRequiredFields.every((field) => field in section);
 	}
 
-	private validQuey(query: any): boolean {
+	private validQuery(query: any): boolean {
 		if (query === null) return false;
 		if (!("WHERE" in query) || !("OPTIONS" in query)) return false;
-		// if (!validWhere(query)) return false;
+		if (!this.validWhere(query)) return false;
 		if (!this.validOptions(query)) return false;
 		return false;
+	}
+
+	private validWhere(query: any): boolean {
+		// TODO: validate WHERE. OMG, it's soooooo complicated
+		return true;
 	}
 
 	private validOptions(query: any): boolean {
@@ -245,5 +262,10 @@ export default class InsightFacade implements IInsightFacade {
 	private validateOrder(order: string, columns: string[]): boolean {
 		if (!columns.includes(order)) return false; // order key must be in columns
 		return true;
+	}
+
+	private performQueryHelper(query: any, data: InsightDatabase): InsightResult[] {
+		// TODO: perform query helper
+		return [];
 	}
 }

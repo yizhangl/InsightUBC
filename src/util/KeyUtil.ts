@@ -1,8 +1,10 @@
+import { Constants } from "../controller/InsightFacade";
+
 export class KeyUtil {
 	public static isKey(key: string): boolean {
 		const parts = key.split("_");
 		if (parts.length !== 2) return false;
-		if (parts[0] !== "sections") return false;
+		if (parts[0] !== Constants.DATASETID) return false;
 
 		return this.isMKey(parts[1]) || this.isSKey(parts[1]);
 	}
