@@ -4,7 +4,8 @@ import {
 	InsightDatasetKind,
 	InsightError,
 	InsightResult,
-	NotFoundError, ResultTooLargeError,
+	NotFoundError,
+	ResultTooLargeError,
 } from "./IInsightFacade";
 // import * as fs from "node:fs";
 import JSZip from "jszip";
@@ -18,7 +19,7 @@ import { KeyUtil } from "../util/KeyUtil";
  */
 // create a global const variable
 export class Constants {
-	public static readonly DATASETID = "sections";
+	public static readonly DATASETID = "sections"; // TODO: change this
 }
 
 interface InsightDatabase {
@@ -110,6 +111,7 @@ export default class InsightFacade implements IInsightFacade {
 		if (!this.validQuery(query)) {
 			throw new InsightError("Not Valid Query");
 		}
+		console.log("valid query"); // TODO: delete later
 		// Step 2: Perform query
 		const data = this.datasets.get(Constants.DATASETID);
 		if (!data) {
@@ -233,15 +235,15 @@ export default class InsightFacade implements IInsightFacade {
 	private validQuery(query: any): boolean {
 		if (query === null || typeof query !== "object") return false;
 		if (!("WHERE" in query) || !("OPTIONS" in query)) return false;
-		if (!this.validWhere(query)) return false;
+		if (!this.validWhere(query.WHERE)) return false;
 		if (!this.validOptions(query)) return false;
-		return false;
+		return true;
 	}
 
 	private validWhere(where: any): boolean {
 		// TODO: validate WHERE. OMG, it's soooooo complicated
 		// return true;
-		if (where === null || where !== "objecr") return false;
+		if (where === null || typeof where !== "object") return false;
 		if (Object.keys(where).length === 0) return true;
 
 		return this.validFilter(where);
@@ -249,11 +251,15 @@ export default class InsightFacade implements IInsightFacade {
 
 	private validFilter(where: any): boolean {
 		if ("AND" in where || "OR" in where) {
-			return Array.isArray(where.AND || where.OR) && (where.AND || where.OR).every(this.validFilter.bind(this))
+			return (
+				Array.isArray(where.AND || where.OR) &&
+				(where.AND || where.OR).map((q: any) => this.validWhere(q)).every((q: any) => q)
+			);
 		}
 
 		if ("NOT" in where) {
-			return Array.isArray(where.NOT) && (where.NOT).every(this.validFilter.bind(this))
+			if (where.NOT === null || typeof where.NOT !== "object" || Object.keys(where.NOT).length !== 1) return false;
+			return this.validWhere(where.NOT);
 		}
 
 		if ("LT" in where || "GT" in where || "EQ" in where) {
@@ -262,10 +268,8 @@ export default class InsightFacade implements IInsightFacade {
 
 			const keys = Object.keys(MCOMPARATOR);
 			if (keys.length !== 1) return false;
-			if (typeof keys[0] !== 'number') return false;
-
-			const mfield = /^[^_]+_(avg|pass|fail|audit|year)$/;
-			if (!mfield.test(keys[0])) return false;
+			if (!KeyUtil.isMKey(keys[0])) return false;
+			if (typeof MCOMPARATOR[keys[0]] !== "number") return false;
 		}
 
 		if ("IS" in where) {
@@ -274,15 +278,13 @@ export default class InsightFacade implements IInsightFacade {
 
 			const keys = Object.keys(SCOMPARISON);
 			if (keys.length !== 1) return false;
-			if (typeof keys[0] !== 'string') return false;
-
-			const sfield = /^[^_]+_(dept|id|instructor|title|uuid)$/;
-			if (!sfield.test(keys[0])) return false;
+			if (typeof keys[0] !== "string") return false;
+			if (!KeyUtil.isSKey(keys[0])) return false;
+			if (typeof SCOMPARISON[keys[0]] !== "string") return false;
 		}
 
 		return true;
 	}
-
 
 	private validOptions(query: any): boolean {
 		if (!("COLUMNS" in query.OPTIONS) || query.OPTIONS.COLUMNS.length === 0) return false;
@@ -323,14 +325,14 @@ export default class InsightFacade implements IInsightFacade {
 		return data.filter((item) => {
 			if ("AND" in where) {
 				return where.AND.every((subFilter: any) => {
-					return this.filterData([item], subFilter).length>0 ;
-				})
+					return this.filterData([item], subFilter).length > 0;
+				});
 			}
 
 			if ("OR" in where) {
 				return where.OR.some((subFilter: any) => {
-					return this.filterData([item], subFilter).length>0 ;
-				})
+					return this.filterData([item], subFilter).length > 0;
+				});
 			}
 
 			if ("GT" in where || "LT" in where || "EQ" in where) {
@@ -341,10 +343,10 @@ export default class InsightFacade implements IInsightFacade {
 				if (!item.hasOwnProperty(key)) return false;
 				if ("GT" in where) return item[key] < value;
 				if ("LT" in where) return item[key] > value;
-				if ("EQ" in where) return item[key] = value;
+				if ("EQ" in where) return (item[key] = value);
 			}
 
-			if("IS" in where) {
+			if ("IS" in where) {
 				const SCOMPARISON = where.IS;
 				const key = Object.keys(SCOMPARISON)[0];
 				const value = SCOMPARISON[key];
@@ -354,10 +356,10 @@ export default class InsightFacade implements IInsightFacade {
 				return regex.test(item[key]);
 			}
 
-			if("NOT" in where) {
-				return !this.filterData([item], where.NOT). length;
+			if ("NOT" in where) {
+				return !this.filterData([item], where.NOT).length;
 			}
-		})
+		});
 	}
 
 	private getfilteredDataOptions(filterWhereData: any[], options: any): InsightResult[] {
