@@ -231,7 +231,7 @@ export default class InsightFacade implements IInsightFacade {
 	}
 
 	private validQuery(query: any): boolean {
-		if (query === null) return false;
+		if (query === null || typeof query !== "object") return false;
 		if (!("WHERE" in query) || !("OPTIONS" in query)) return false;
 		if (!this.validWhere(query)) return false;
 		if (!this.validOptions(query)) return false;
@@ -296,6 +296,7 @@ export default class InsightFacade implements IInsightFacade {
 		// check if all keys are valid
 		return columns
 			.map((key) => {
+				if (typeof key !== "string") return false;
 				return KeyUtil.isKey(key);
 			})
 			.every((k) => k);
