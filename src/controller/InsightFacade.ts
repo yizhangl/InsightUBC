@@ -114,6 +114,7 @@ export default class InsightFacade implements IInsightFacade {
 		console.log("valid query"); // TODO: delete later
 		// Step 2: Perform query
 		const data = this.datasets.get(Constants.DATASETID);
+
 		if (!data) {
 			throw new InsightError("Dataset not found");
 		}
@@ -311,7 +312,7 @@ export default class InsightFacade implements IInsightFacade {
 
 	private performQueryHelper(query: any, data: any): InsightResult[] {
 		// TODO: perform query helper
-		const filterWhereData = this.filterData(data, query.where);
+		const filterWhereData = this.filterData(data, query.WHERE);
 		const filterOptionsData = this.getfilteredDataOptions(filterWhereData, query.options);
 
 		if (filterOptionsData.length > InsightFacade.RESULT_LIMIT) {
@@ -322,16 +323,17 @@ export default class InsightFacade implements IInsightFacade {
 
 	private filterData(data: any[], where: any): any[] {
 		if (Object.keys(where).length === 0) return data;
-		return data.filter((item) => {
+
+		return data.filter((item: any) => {
 			if ("AND" in where) {
 				return where.AND.every((subFilter: any) => {
-					return this.filterData([item], subFilter).length > 0;
+					if (this.filterData([item], subFilter).length > 0) return this.filterData([item], subFilter);
 				});
 			}
 
 			if ("OR" in where) {
 				return where.OR.some((subFilter: any) => {
-					return this.filterData([item], subFilter).length > 0;
+					if (this.filterData([item], subFilter).length > 0) return this.filterData([item], subFilter);
 				});
 			}
 
@@ -363,6 +365,7 @@ export default class InsightFacade implements IInsightFacade {
 	}
 
 	private getfilteredDataOptions(filterWhereData: any[], options: any): InsightResult[] {
+		console.log("get")
 		return filterWhereData;
 	}
 }
