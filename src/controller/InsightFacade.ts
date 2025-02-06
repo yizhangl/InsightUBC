@@ -58,7 +58,6 @@ export default class InsightFacade implements IInsightFacade {
 			this.datasets.set(id, { info: datasetInfo, data: sections });
 			// add dataset to disk
 			await this.saveDatasetToDisk(id, { info: datasetInfo, data: sections });
-
 			return Array.from(this.datasets.keys());
 		} catch (err) {
 			throw new InsightError(`Failed to parse dataset: ${err}`);
@@ -118,11 +117,13 @@ export default class InsightFacade implements IInsightFacade {
 	Query references multiple datasets → InsightError
 	Result exceeds size limit → ResultTooLargeError
 	*/
-	/*public async performQuery(query: unknown): Promise<InsightResult[]> {
+	public async performQuery(query: unknown): Promise<InsightResult[]> {
 		return new Promise((resolve, reject) => {
 			try {
 				// Step 1: Check if query is valid
-				const id: string = this.validQuery(query);
+				const typedQuery = query as { WHERE: any; OPTIONS: any };
+
+				const id: string = this.validQuery(typedQuery);
 				const data = this.datasets.get(id);
 
 				// Step 2: Perform query
@@ -130,43 +131,28 @@ export default class InsightFacade implements IInsightFacade {
 					throw new InsightError("Dataset not found");
 				}
 				// Step 3: Return result
-				const result = this.performQueryHelper(query, data);
+				const filteredResults = this.filterData(data!.data, typedQuery.WHERE);
+				const result = this.getFilteredDataOptions(filteredResults, typedQuery.OPTIONS);
+
+				if (result.length > InsightFacade.RESULT_LIMIT) {
+					throw new ResultTooLargeError("Too many results");
+				}
 				resolve(result);
 			} catch (err) {
 				reject(err);
 			}
 		});
-	}*/
-
-	public async performQuery(query: unknown): Promise<InsightResult[]> {
-		if (typeof query !== "object" || query === null) {
-			throw new InsightError("Invalid Query: must be an object");
-		}
-
-		const typedQuery = query as { WHERE: any; OPTIONS: any };
-
-		if (!this.validQuery(typedQuery)) {
-			throw new InsightError("Invalid Query");
-		}
-
-		const datasetId = this.getDatasetId(typedQuery);
-
-		if (!this.datasets.has(datasetId)) {
-			throw new InsightError(`Dataset ${datasetId} not found`);
-		}
-
-		const data = this.datasets.get(datasetId);
-		const filteredResults = this.filterData(data!.data, typedQuery.WHERE);
-		const finalResults = this.getFilteredDataOptions(filteredResults, typedQuery.OPTIONS);
-
-		if (finalResults.length > InsightFacade.RESULT_LIMIT) {
-			throw new ResultTooLargeError("Too many results");
-		}
-		return finalResults;
 	}
 
 	public async listDatasets(): Promise<InsightDataset[]> {
-		return Array.from(this.datasets.values()).map((database) => database.info);
+		return new Promise((resolve, reject) => {
+			try {
+				const datasets = Array.from(this.datasets.values()).map((database) => database.info);
+				resolve(datasets);
+			} catch (err) {
+				reject(new InsightError(`Failed to list datasets: ${err}`));
+			}
+		});
 	}
 
 	private async loadDatasets(): Promise<void> {
@@ -180,15 +166,9 @@ export default class InsightFacade implements IInsightFacade {
 			const loadPromises = jsonFiles.map(async (file) => {
 				try {
 					const data = await fs.readJson(`${folder}/${file}`);
-					if (data.info && data.data) {
-						return { id: data.info.id, data };
-					} else {
-						//console.warn(`Skipping dataset file: ${file}`);
-						return null;
-					}
+					if (data.info && data.data) return { id: data.info.id, data };
 				} catch (err) {
 					throw new InsightError(`Failed to load dataset ${file}: ${err}`);
-					return null;
 				}
 			});
 
@@ -468,20 +448,5 @@ export default class InsightFacade implements IInsightFacade {
 			}
 		}
 		return results;
-	}
-
-	private getDatasetId(query: any): string {
-		if (typeof query !== "object" || query === null) throw new InsightError("Invalid Query: must be an object");
-
-		const typedQuery = query as { OPTIONS: { COLUMNS: string[] } }; // Explicit type assertion
-
-		if (!typedQuery.OPTIONS || !Array.isArray(typedQuery.OPTIONS.COLUMNS))
-			throw new InsightError("Invalid query format");
-
-		const datasetIds = new Set(typedQuery.OPTIONS.COLUMNS.map((key) => key.split("_")[0]));
-
-		if (datasetIds.size !== 1) throw new InsightError("Query references multiple datasets");
-
-		return Array.from(datasetIds)[0];
 	}
 }
