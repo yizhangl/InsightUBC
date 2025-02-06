@@ -373,12 +373,12 @@ export default class InsightFacade implements IInsightFacade {
 	private getFilteredDataOptions(filterWhereData: any[], options: any): InsightResult[] {
 		console.log("getFilteredDataOptions");
 		const val: string[] = options.COLUMNS; // list of columns
-		const columns = filterWhereData.map((d) => Object.fromEntries(val.map((key) => [key, d[key]])));
+		const col = filterWhereData.map((d) => Object.fromEntries(val.map((k) => [k, d[KeyUtil.convertKey(k)]])));
 
 		if ("ORDER" in options) {
 			const order = options.ORDER;
-			columns.sort((a, b) => (a[order] > b[order] ? 1 : -1));
+			col.sort((a, b) => (a[order] > b[order] ? 1 : -1));
 		}
-		return columns;
+		return col;
 	}
 }
