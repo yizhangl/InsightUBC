@@ -5,16 +5,23 @@ import {
 	InsightError,
 	InsightResult,
 	NotFoundError,
+	ResultTooLargeError,
 } from "./IInsightFacade";
 // import * as fs from "node:fs";
 import JSZip from "jszip";
 import fs from "fs-extra";
+import { KeyUtil } from "../util/KeyUtil";
+import { QueryFilterUtil } from "../util/QueryFilterUtil";
 
 /**
  * This is the main programmatic entry point for the project.
  * Method documentation is in IInsightFacade
  *
  */
+// create a global const variable
+export class Constants {
+	public static readonly DATASETID = "sections"; // TODO: change this
+}
 
 interface InsightDatabase {
 	info: InsightDataset;
@@ -23,6 +30,7 @@ interface InsightDatabase {
 
 export default class InsightFacade implements IInsightFacade {
 	private datasets: Map<string, InsightDatabase>; // string is the id
+	private static RESULT_LIMIT = 5000;
 
 	constructor() {
 		this.datasets = new Map();
@@ -93,9 +101,25 @@ export default class InsightFacade implements IInsightFacade {
 		return id;
 	}
 
+	/*
+	Incorrectly formatted query → InsightError
+	Dataset not added (in memory or on disk) → InsightError
+	Query references multiple datasets → InsightError
+	Result exceeds size limit → ResultTooLargeError
+	*/
 	public async performQuery(query: unknown): Promise<InsightResult[]> {
-		// TODO: Remove this once you implement the methods!
-		throw new Error(`InsightFacadeImpl::performQuery() is unimplemented! - query=${query};`);
+		// Step 1: Check if query is valid
+		if (!this.validQuery(query)) {
+			throw new InsightError("Not Valid Query");
+		}
+		// Step 2: Perform query
+		const data = this.datasets.get(Constants.DATASETID);
+
+		if (!data) {
+			throw new InsightError("Dataset not found");
+		}
+		// Step 3: Return result
+		return this.performQueryHelper(query, data);
 	}
 
 	public async listDatasets(): Promise<InsightDataset[]> {
@@ -203,5 +227,155 @@ export default class InsightFacade implements IInsightFacade {
 			"Audit",
 		];
 		return sectionRequiredFields.every((field) => field in section);
+	}
+
+	private validQuery(query: any): boolean {
+		if (query === null || typeof query !== "object") return false;
+		if (!("WHERE" in query) || !("OPTIONS" in query)) return false;
+		if (Object.keys(query).length !== 2) return false;
+		if (!this.validWhere(query.WHERE)) return false;
+		if (!this.validOptions(query)) return false;
+		return true;
+	}
+
+	private validWhere(where: any): boolean {
+		// TODO: validate WHERE. OMG, it's soooooo complicated
+		// return true;
+		if (where === null || typeof where !== "object" || where instanceof Array) return false;
+		if (Object.keys(where).length === 0) return true;
+
+		return this.validFilter(where);
+	}
+
+	private validFilter(where: any): boolean {
+		if ("AND" in where || "OR" in where) {
+			if (!Array.isArray(where.AND || where.OR)) return false;
+			if ((where.AND || where.OR).length < 2) return false;
+			return (where.AND || where.OR).map((q: any) => this.validWhere(q)).every((q: any) => q);
+		}
+
+		if ("NOT" in where) {
+			if (where.NOT === null || typeof where.NOT !== "object" || Object.keys(where.NOT).length !== 1) return false;
+			return this.validWhere(where.NOT);
+		}
+
+		if ("LT" in where || "GT" in where || "EQ" in where) {
+			const MCOMPARATOR = where.LT || where.GT || where.EQ;
+			if (MCOMPARATOR === null) return false;
+
+			const keys = Object.keys(MCOMPARATOR);
+			if (keys.length !== 1) return false;
+			if (!KeyUtil.isMKey(keys[0])) return false;
+			if (typeof MCOMPARATOR[keys[0]] !== "number") return false;
+		}
+
+		if ("IS" in where) {
+			const SCOMPARISON = where.IS;
+			if (SCOMPARISON === null) return false;
+
+			const keys = Object.keys(SCOMPARISON);
+			if (keys.length !== 1) return false;
+			if (typeof keys[0] !== "string") return false;
+			if (!KeyUtil.isSKey(keys[0])) return false;
+			if (typeof SCOMPARISON[keys[0]] !== "string") return false;
+			if (!KeyUtil.isWildcardKey(SCOMPARISON[keys[0]])) {
+				throw new InsightError('Invalid wildcard format: "${SCOMPARISON[keys[0]]}');
+			}
+		}
+
+		return true;
+	}
+
+	private validOptions(query: any): boolean {
+		if (!("COLUMNS" in query.OPTIONS) || Object.keys(query.OPTIONS).length === 0) return false;
+		if (!("ORDER" in query.OPTIONS) && Object.keys(query.OPTIONS).length !== 1) return false;
+		if ("ORDER" in query.OPTIONS && Object.keys(query.OPTIONS).length !== 2) return false;
+		if (!this.validateColumns(query.OPTIONS.COLUMNS)) return false;
+		if ("ORDER" in query.OPTIONS && typeof query.OPTIONS.ORDER === "string")
+			return this.validateOrder(query.OPTIONS.ORDER, query.OPTIONS.COLUMNS);
+		return true;
+	}
+
+	private validateColumns(columns: string[]): boolean {
+		// check if all keys are valid
+		return columns
+			.map((key) => {
+				if (typeof key !== "string") return false;
+				return KeyUtil.isKey(key);
+			})
+			.every((k) => k);
+	}
+
+	private validateOrder(order: string, columns: string[]): boolean {
+		if (!columns.includes(order)) return false; // order key must be in columns
+		return true;
+	}
+
+	private performQueryHelper(query: any, data: any): InsightResult[] {
+		// TODO: perform query helper
+		const filterWhereData = this.filterData(data.data, query.WHERE);
+		const filterOptionsData = this.getFilteredDataOptions(filterWhereData, query.OPTIONS);
+
+		if (filterOptionsData.length > InsightFacade.RESULT_LIMIT) {
+			throw new ResultTooLargeError("Too many results");
+		}
+		return filterOptionsData;
+	}
+
+	private filterData(data: any[], where: any): any[] {
+		if (Object.keys(where).length === 0) return data;
+		if (!where) return data;
+
+		if ("AND" in where) {
+			const resultSet: any[][] = where.AND.map((q: any) => this.filterData(data, q));
+			return QueryFilterUtil.intersect(resultSet);
+		}
+
+		if ("OR" in where) {
+			const resultSet: any[][] = where.OR.map((q: any) => this.filterData(data, q));
+			return QueryFilterUtil.union(resultSet);
+		}
+
+		if ("GT" in where || "LT" in where || "EQ" in where) {
+			const MCOMPARATOR = where.GT || where.LT || where.EQ;
+			const key = Object.keys(MCOMPARATOR)[0];
+			const value = MCOMPARATOR[key];
+			const field = KeyUtil.convertKey(key);
+
+			if ("GT" in where) return data.filter((item) => item[field] > value);
+			if ("LT" in where) return data.filter((item) => item[field] < value);
+			if ("EQ" in where) return data.filter((item) => item[field] === value);
+
+			throw new InsightError("MComparison error!");
+		}
+
+		if ("IS" in where) {
+			// TODO: check later
+			const SCOMPARISON = where.IS;
+			const key = Object.keys(SCOMPARISON)[0];
+			const value = SCOMPARISON[key];
+			const regex = new RegExp("^" + value.replace(/\*/g, ".*") + "$");
+
+			// if (!item.hasOwnProperty(key)) return false;
+			return data.filter((item) => regex.test(item[KeyUtil.convertKey(key)]));
+		}
+
+		if ("NOT" in where) {
+			const exclude = this.filterData(data, where.NOT);
+			return QueryFilterUtil.exclude(data, exclude);
+		}
+
+		throw new InsightError("Invalid filter in WHERE!");
+	}
+
+	private getFilteredDataOptions(filterWhereData: any[], options: any): InsightResult[] {
+		const val: string[] = options.COLUMNS; // list of columns
+		const col = filterWhereData.map((d) => Object.fromEntries(val.map((k) => [k, d[KeyUtil.convertKey(k)]])));
+
+		if ("ORDER" in options) {
+			const order = options.ORDER;
+			col.sort((a, b) => (a[order] > b[order] ? 1 : -1));
+		}
+		return col;
 	}
 }

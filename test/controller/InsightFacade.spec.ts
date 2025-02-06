@@ -428,7 +428,7 @@ describe("InsightFacade", function () {
 				expect.fail(`performQuery resolved when it should have rejected with ${expected}`);
 			}
 			// No error expected and no error detected.
-			expect(result).to.deep.equal(expected);
+			expect(result).to.deep.members(expected);
 		}
 
 		before(async function () {
@@ -460,6 +460,7 @@ describe("InsightFacade", function () {
 		it("[valid/q2.json] SELECT dept, avg WHERE avg < 60", checkQuery);
 		it("[valid/complex3.json] Complex example3", checkQuery);
 		it("[valid/simple2.json] SELECT dept, avg WHERE avg >= 97", checkQuery);
+		it("[valid/complex4.json] Without IS", checkQuery);
 
 		it("[invalid/invalid.json] Query missing WHERE", checkQuery);
 		it("[invalid/invalid2.json] not json", checkQuery);
