@@ -9,9 +9,10 @@
 		"OPTIONS": {
 			"COLUMNS": [
 				"sections_dept",
-				"sections_avg"
+				"sections_avg",
+				"sections_uuid"
 			],
-			"ORDER": "sections_avg"
+			"ORDER": "sections_uuid"
 		}
 	},
 	"errorExpected": false,

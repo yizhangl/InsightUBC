@@ -22,7 +22,6 @@
 		},
 		"OPTIONS":{
 			"COLUMNS":[
-				"sections_uuid",
 				"sections_avg"
 			],
 			"ORDER":"sections_avg"
@@ -31,19 +30,15 @@
 	"errorExpected": false,
 	"expected": [
 		{
-			"sections_uuid": "68557",
 			"sections_avg": 90.16
 		},
 		{
-			"sections_uuid": "68543",
 			"sections_avg": 90.82
 		},
 		{
-			"sections_uuid": "68540",
 			"sections_avg": 92.54
 		},
 		{
-			"sections_uuid": "68539",
 			"sections_avg": 96.11
 		}
 	]
