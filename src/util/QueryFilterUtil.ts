@@ -1,3 +1,6 @@
+import { InsightError } from "../controller/IInsightFacade";
+import { KeyUtil } from "./KeyUtil";
+
 export class QueryFilterUtil {
 	public static isFilterKey(key: string): boolean {
 		return (
@@ -20,5 +23,37 @@ export class QueryFilterUtil {
 
 	public static exclude(data: any[], exclude: any[]): any[] {
 		return data.filter((item) => !exclude.includes(item));
+	}
+
+	public static validIS(where: any, ids: Set<string>): void {
+		if ("IS" in where) {
+			const SCOMPARISON = where.IS;
+			if (SCOMPARISON === null) throw new InsightError("SComparison is invalid");
+
+			const keys = Object.keys(SCOMPARISON);
+			if (keys.length !== 1) throw new InsightError("More than one key in SComparison");
+			if (typeof keys[0] !== "string") throw new InsightError("Invalid SComparison key: ${keys[0]}");
+			if (!KeyUtil.isSKey(keys[0], ids)) throw new InsightError("Invalid SComparison key: ${keys[0]}");
+			if (typeof SCOMPARISON[keys[0]] !== "string") throw new InsightError("SComparison value is invalid");
+			if (!KeyUtil.isWildcardKey(SCOMPARISON[keys[0]])) {
+				throw new InsightError('Invalid wildcard format: "${SCOMPARISON[keys[0]]}');
+			}
+
+			ids.add(keys[0].split("_")[0]);
+		}
+	}
+
+	public static validMComparator(where: any, ids: Set<string>): void {
+		if ("LT" in where || "GT" in where || "EQ" in where) {
+			const MCOMPARATOR = where.LT || where.GT || where.EQ;
+			if (MCOMPARATOR === null) throw new InsightError("MComparison is invalid");
+
+			const keys = Object.keys(MCOMPARATOR);
+			if (keys.length !== 1) throw new InsightError("More than one key in MComparison");
+			if (!KeyUtil.isMKey(keys[0], ids)) throw new InsightError("Invalid MComparison key: ${keys[0]}");
+			if (typeof MCOMPARATOR[keys[0]] !== "number") throw new InsightError("MComparison value is invalid");
+
+			ids.add(keys[0].split("_")[0]);
+		}
 	}
 }
