@@ -28,7 +28,6 @@ export class KeyUtil {
 		return key.includes("*");
 	}
 
-	// TODO: Licy's working on this right now. something wrong with it.
 	public static convertKey(key: string): string {
 		const parts = key.split("_");
 		const keyName = parts[1];

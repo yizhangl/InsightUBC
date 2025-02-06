@@ -359,7 +359,7 @@ export default class InsightFacade implements IInsightFacade {
 			const regex = new RegExp("^" + value.replace(/\*/g, ".*") + "$");
 
 			// if (!item.hasOwnProperty(key)) return false;
-			return data.filter((item) => regex.test(item[key]));
+			return data.filter((item) => regex.test(item[KeyUtil.convertKey(key)]));
 		}
 
 		if ("NOT" in where) {
