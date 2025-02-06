@@ -150,9 +150,10 @@ export default class InsightFacade implements IInsightFacade {
 			results
 				.filter((result) => result !== null)
 				.forEach((result) => {
-					if (result) {
+					/*if (result) {
 						this.datasets.set(result.id, result.data);
-					}
+					}*/
+					this.datasets.set(result.id, result.data);
 				});
 		} catch (err) {
 			throw new InsightError(`Failed to read data directory: ${err}`);
@@ -230,8 +231,12 @@ export default class InsightFacade implements IInsightFacade {
 	}
 
 	private validQuery(query: any): boolean {
-		if (query === null || typeof query !== "object") return false;
+		/*if (query === null || typeof query !== "object") return false;
 		if (!("WHERE" in query) || !("OPTIONS" in query)) return false;
+		if (Object.keys(query).length !== 2) return false;*/
+		if (!query || typeof query !== "object" || !query.WHERE || !query.OPTIONS) {
+			return false;
+		}
 		if (Object.keys(query).length !== 2) return false;
 		if (!this.validWhere(query.WHERE)) return false;
 		if (!this.validOptions(query)) return false;
@@ -324,16 +329,18 @@ export default class InsightFacade implements IInsightFacade {
 
 	private filterData(data: any[], where: any): any[] {
 		if (Object.keys(where).length === 0) return data;
-		if (!where) return data;
+		/*if (!where) return data;*/
 
 		if ("AND" in where) {
-			const resultSet: any[][] = where.AND.map((q: any) => this.filterData(data, q));
-			return QueryFilterUtil.intersect(resultSet);
+			/*const resultSet: any[][] = where.AND.map((q: any) => this.filterData(data, q));
+			return QueryFilterUtil.intersect(resultSet);*/
+			return QueryFilterUtil.intersect(where.AND.map((q: any) => this.filterData(data, q)));
 		}
 
 		if ("OR" in where) {
-			const resultSet: any[][] = where.OR.map((q: any) => this.filterData(data, q));
-			return QueryFilterUtil.union(resultSet);
+			/*const resultSet: any[][] = where.OR.map((q: any) => this.filterData(data, q));
+			return QueryFilterUtil.union(resultSet);*/
+			return QueryFilterUtil.union(where.OR.map((q: any) => this.filterData(data, q)));
 		}
 
 		if ("GT" in where || "LT" in where || "EQ" in where) {
@@ -342,11 +349,18 @@ export default class InsightFacade implements IInsightFacade {
 			const value = MCOMPARATOR[key];
 			const field = KeyUtil.convertKey(key);
 
-			if ("GT" in where) return data.filter((item) => item[field] > value);
+			/*if ("GT" in where) return data.filter((item) => item[field] > value);
 			if ("LT" in where) return data.filter((item) => item[field] < value);
 			if ("EQ" in where) return data.filter((item) => item[field] === value);
 
-			throw new InsightError("MComparison error!");
+			throw new InsightError("MComparison error!");*/
+
+			if (typeof value !== "number") {
+				throw new InsightError("Comparison value must be a number");
+			}
+			return data.filter((item) =>
+				where.GT ? item[field] > value : where.LT ? item[field] < value : item[field] === value
+			);
 		}
 
 		if ("IS" in where) {
@@ -354,7 +368,8 @@ export default class InsightFacade implements IInsightFacade {
 			const SCOMPARISON = where.IS;
 			const key = Object.keys(SCOMPARISON)[0];
 			const value = SCOMPARISON[key];
-			const regex = new RegExp("^" + value.replace(/\*/g, ".*") + "$");
+			const regex = new RegExp(`^${value.replace(/\*/g, ".*")}$`, "i");
+			//const regex = new RegExp("^" + value.replace(/\*/g, ".*") + "$");
 
 			// if (!item.hasOwnProperty(key)) return false;
 			return data.filter((item) => regex.test(item[KeyUtil.convertKey(key)]));
@@ -368,7 +383,7 @@ export default class InsightFacade implements IInsightFacade {
 		throw new InsightError("Invalid filter in WHERE!");
 	}
 
-	private getFilteredDataOptions(filterWhereData: any[], options: any): InsightResult[] {
+	/*private getFilteredDataOptions(filterWhereData: any[], options: any): InsightResult[] {
 		const val: string[] = options.COLUMNS; // list of columns
 		const col = filterWhereData.map((d) => Object.fromEntries(val.map((k) => [k, d[KeyUtil.convertKey(k)]])));
 
@@ -377,5 +392,19 @@ export default class InsightFacade implements IInsightFacade {
 			col.sort((a, b) => (a[order] > b[order] ? 1 : -1));
 		}
 		return col;
+	}*/
+	private getFilteredDataOptions(data: any[], options: any): InsightResult[] {
+		const columns: string[] = options.COLUMNS;
+		const results = data.map((d) =>
+			Object.fromEntries(columns.map((col) => [col, d[KeyUtil.convertKey(col)]]))
+		);
+
+		if ("ORDER" in options) {
+			const order = options.ORDER;
+			if (typeof order === "string") {
+				results.sort((a, b) => (a[order] > b[order] ? 1 : a[order] < b[order] ? -1 : 0));
+			}
+		}
+		return results;
 	}
 }
