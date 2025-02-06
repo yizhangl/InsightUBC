@@ -11,6 +11,7 @@ import {
 import JSZip from "jszip";
 import fs from "fs-extra";
 import { KeyUtil } from "../util/KeyUtil";
+import { QueryFilterUtil } from "../util/QueryFilterUtil";
 
 /**
  * This is the main programmatic entry point for the project.
@@ -312,60 +313,72 @@ export default class InsightFacade implements IInsightFacade {
 
 	private performQueryHelper(query: any, data: any): InsightResult[] {
 		// TODO: perform query helper
-		const filterWhereData = this.filterData(data, query.WHERE);
-		const filterOptionsData = this.getfilteredDataOptions(filterWhereData, query.options);
+		const filterWhereData = this.filterData(data.data, query.WHERE);
+		console.log("filterWhereData: ", filterWhereData.length);
+		const filterOptionsData = this.getFilteredDataOptions(filterWhereData, query.OPTIONS);
+		console.log("filterOptionsData: ", filterOptionsData.length);
 
 		if (filterOptionsData.length > InsightFacade.RESULT_LIMIT) {
 			throw new ResultTooLargeError();
 		}
-		return [];
+		return filterOptionsData;
 	}
 
 	private filterData(data: any[], where: any): any[] {
 		if (Object.keys(where).length === 0) return data;
+		if (!where) return data;
 
-		return data.filter((item: any) => {
-			if ("AND" in where) {
-				return where.AND.every((subFilter: any) => {
-					if (this.filterData([item], subFilter).length > 0) return this.filterData([item], subFilter);
-				});
-			}
+		if ("AND" in where) {
+			const resultSet: any[][] = where.AND.map((q: any) => this.filterData(data, q));
+			return QueryFilterUtil.intersect(resultSet);
+		}
 
-			if ("OR" in where) {
-				return where.OR.some((subFilter: any) => {
-					if (this.filterData([item], subFilter).length > 0) return this.filterData([item], subFilter);
-				});
-			}
+		if ("OR" in where) {
+			const resultSet: any[][] = where.OR.map((q: any) => this.filterData(data, q));
+			return QueryFilterUtil.union(resultSet);
+		}
 
-			if ("GT" in where || "LT" in where || "EQ" in where) {
-				const MCOMPARATOR = where.GT || where.LT || where.EQ;
-				const key = Object.keys(MCOMPARATOR)[0];
-				const value = MCOMPARATOR[key];
+		if ("GT" in where || "LT" in where || "EQ" in where) {
+			const MCOMPARATOR = where.GT || where.LT || where.EQ;
+			const key = Object.keys(MCOMPARATOR)[0];
+			const value = MCOMPARATOR[key];
+			const field = KeyUtil.convertKey(key);
 
-				if (!item.hasOwnProperty(key)) return false;
-				if ("GT" in where) return item[key] < value;
-				if ("LT" in where) return item[key] > value;
-				if ("EQ" in where) return (item[key] = value);
-			}
+			if ("GT" in where) return data.filter((item) => item[field] > value);
+			if ("LT" in where) return data.filter((item) => item[field] < value);
+			if ("EQ" in where) return data.filter((item) => item[field] === value);
 
-			if ("IS" in where) {
-				const SCOMPARISON = where.IS;
-				const key = Object.keys(SCOMPARISON)[0];
-				const value = SCOMPARISON[key];
-				const regex = new RegExp("^" + value.replace(/\*/g, ".*") + "$");
+			throw new InsightError("MComparison error!");
+		}
 
-				if (!item.hasOwnProperty(key)) return false;
-				return regex.test(item[key]);
-			}
+		if ("IS" in where) {
+			// TODO: check later
+			const SCOMPARISON = where.IS;
+			const key = Object.keys(SCOMPARISON)[0];
+			const value = SCOMPARISON[key];
+			const regex = new RegExp("^" + value.replace(/\*/g, ".*") + "$");
 
-			if ("NOT" in where) {
-				return !this.filterData([item], where.NOT).length;
-			}
-		});
+			// if (!item.hasOwnProperty(key)) return false;
+			return data.filter((item) => regex.test(item[key]));
+		}
+
+		if ("NOT" in where) {
+			const exclude = this.filterData(data, where.NOT);
+			return QueryFilterUtil.exclude(data, exclude);
+		}
+
+		throw new InsightError("Invalid filter in WHERE!");
 	}
 
-	private getfilteredDataOptions(filterWhereData: any[], options: any): InsightResult[] {
-		console.log("get")
-		return filterWhereData;
+	private getFilteredDataOptions(filterWhereData: any[], options: any): InsightResult[] {
+		console.log("getFilteredDataOptions");
+		const val: string[] = options.COLUMNS; // list of columns
+		const columns = filterWhereData.map((d) => Object.fromEntries(val.map((key) => [key, d[key]])));
+
+		if ("ORDER" in options) {
+			const order = options.ORDER;
+			columns.sort((a, b) => (a[order] > b[order] ? 1 : -1));
+		}
+		return columns;
 	}
 }

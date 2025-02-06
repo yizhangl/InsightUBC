@@ -27,4 +27,24 @@ export class KeyUtil {
 		// TODO
 		return key.includes("*");
 	}
+
+	// TODO: Licy's working on this right now. something wrong with it.
+	public static convertKey(key: string): string {
+		const parts = key.split("_");
+		const keyName = parts[1];
+		const keyMap: Record<string, string> = {
+			uuid: "id",
+			id: "Course",
+			title: "Title",
+			instructor: "Professor",
+			dept: "Subject",
+			year: "Year",
+			avg: "Avg",
+			pass: "Pass",
+			fail: "Fail",
+			audit: "Audit",
+		};
+
+		return keyMap[keyName] ?? keyName;
+	}
 }
