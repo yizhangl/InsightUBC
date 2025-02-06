@@ -296,8 +296,12 @@ export default class InsightFacade implements IInsightFacade {
 		if (!("ORDER" in query.OPTIONS) && Object.keys(query.OPTIONS).length !== 1) return false;
 		if ("ORDER" in query.OPTIONS && Object.keys(query.OPTIONS).length !== 2) return false;
 		if (!this.validateColumns(query.OPTIONS.COLUMNS)) return false;
-		if ("ORDER" in query.OPTIONS && typeof query.OPTIONS.ORDER === "string")
-			return this.validateOrder(query.OPTIONS.ORDER, query.OPTIONS.COLUMNS);
+		if ("ORDER" in query.OPTIONS) {
+			if (typeof query.OPTIONS.ORDER === "string") {
+				return this.validateOrder(query.OPTIONS.ORDER, query.OPTIONS.COLUMNS);
+			}
+			return false;
+		}
 		return true;
 	}
 
