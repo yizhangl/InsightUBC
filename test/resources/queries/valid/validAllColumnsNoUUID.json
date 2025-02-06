@@ -1,0 +1,80 @@
+{
+	"title": "SELECT * WHERE avg > 90 AND year == 2015 AND dept == '*dhe' ORDER BY avg",
+	"input": {
+		"WHERE": {
+			"AND": [
+				{
+					"GT": {
+						"sections_avg": 90
+					}
+				},
+				{
+					"IS": {
+						"sections_dept": "*dhe"
+					}
+				},
+				{
+					"EQ": {
+						"sections_year": 2015
+					}
+				}
+			]
+		},
+		"OPTIONS":{
+			"COLUMNS":[
+				"sections_title",
+				"sections_instructor",
+				"sections_dept",
+				"sections_year",
+				"sections_avg",
+				"sections_pass",
+				"sections_fail",
+				"sections_audit"
+			],
+			"ORDER":"sections_avg"
+		}
+	},
+	"errorExpected": false,
+	"expected": [
+		{
+			"sections_title": "adul educ",
+			"sections_instructor": "vanwynsberghe, robert",
+			"sections_dept": "adhe",
+			"sections_year": 2015,
+			"sections_avg": 90.16,
+			"sections_pass": 31,
+			"sections_fail": 0,
+			"sections_audit": 0
+		},
+		{
+			"sections_title": "dev wkshp/sem",
+			"sections_instructor": "bishundayal, deonarine",
+			"sections_dept": "adhe",
+			"sections_year": 2015,
+			"sections_avg": 90.82,
+			"sections_pass": 33,
+			"sections_fail": 0,
+			"sections_audit": 0
+		},
+		{
+			"sections_title": "dev wkshp/sem",
+			"sections_instructor": "bishundayal, deonarine",
+			"sections_dept": "adhe",
+			"sections_year": 2015,
+			"sections_avg": 92.54,
+			"sections_pass": 26,
+			"sections_fail": 0,
+			"sections_audit": 0
+		},
+		{
+			"sections_title": "dev wkshp/sem",
+			"sections_instructor": "bishundayal, deonarine",
+			"sections_dept": "adhe",
+			"sections_year": 2015,
+			"sections_avg": 96.11,
+			"sections_pass": 27,
+			"sections_fail": 0,
+			"sections_audit": 0
+		}
+	]
+}

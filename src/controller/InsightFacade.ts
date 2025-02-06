@@ -112,12 +112,14 @@ export default class InsightFacade implements IInsightFacade {
 		if (!this.validQuery(query)) {
 			throw new InsightError("Not Valid Query");
 		}
+		//console.log("valid query");
 		// Step 2: Perform query
 		const data = this.datasets.get(Constants.DATASETID);
 
 		if (!data) {
 			throw new InsightError("Dataset not found");
 		}
+
 		// Step 3: Return result
 		return this.performQueryHelper(query, data);
 	}
@@ -323,12 +325,15 @@ export default class InsightFacade implements IInsightFacade {
 	private performQueryHelper(query: any, data: any): InsightResult[] {
 		// TODO: perform query helper
 		const filterWhereData = this.filterData(data.data, query.WHERE);
+		//console.log(filterWhereData.length);
 		const filterOptionsData = this.getFilteredDataOptions(filterWhereData, query.OPTIONS);
 
 		if (filterOptionsData.length > InsightFacade.RESULT_LIMIT) {
 			throw new ResultTooLargeError("Too many results");
 		}
+		//console.log(filterOptionsData.length);
 		return filterOptionsData;
+		//console.log(filterOptionsData);
 	}
 
 	private filterData(data: any[], where: any): any[] {
@@ -362,9 +367,14 @@ export default class InsightFacade implements IInsightFacade {
 			if (typeof value !== "number") {
 				throw new InsightError("Comparison value must be a number");
 			}
-			return data.filter((item) =>
+			/*return data.filter((item) =>
 				where.GT ? item[field] > value : where.LT ? item[field] < value : item[field] === value
-			);
+			);*/
+			if ("GT" in where) return data.filter((item) => item[field] > value);
+			if ("LT" in where) return data.filter((item) => item[field] < value);
+			if ("EQ" in where) return data.filter((item) => item[field] === value);
+
+			throw new InsightError("MComparison error!");
 		}
 
 		if ("IS" in where) {
