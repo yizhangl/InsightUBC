@@ -37,16 +37,10 @@ export default class InsightFacade implements IInsightFacade {
 
 	public async addDataset(id: string, content: string, kind: InsightDatasetKind): Promise<string[]> {
 		// if id is invalid, throw error
-		if (!id.match(/^[^_]+$/) || id.trim().length === 0) {
-			throw new InsightError(`Invalid id: ${id}`);
-		}
-		if (this.datasets.has(id)) {
-			throw new InsightError(`Duplicate id: ${id}`);
-		}
+		if (!id.match(/^[^_]+$/) || id.trim().length === 0) throw new InsightError(`Invalid id: ${id}`);
+		if (this.datasets.has(id)) throw new InsightError(`Duplicate id: ${id}`);
 		// if kind is invalid, throw error
-		if (kind !== InsightDatasetKind.Sections) {
-			throw new InsightError(`Invalid kind: ${kind}`);
-		}
+		if (kind !== InsightDatasetKind.Sections) throw new InsightError(`Invalid kind: ${kind}`);
 
 		// parse files
 		let sections: any[] = [];
@@ -109,12 +103,11 @@ export default class InsightFacade implements IInsightFacade {
 				// Step 1: Check if query is valid
 				const id: string = this.validQuery(query);
 				const data = this.datasets.get(id);
-				// Step 2: Perform query
 
+				// Step 2: Perform query
 				if (!data) {
 					throw new InsightError("Dataset not found");
 				}
-
 				// Step 3: Return result
 				const result = this.performQueryHelper(query, data);
 				resolve(result);
@@ -152,9 +145,6 @@ export default class InsightFacade implements IInsightFacade {
 			results
 				.filter((result) => result !== null)
 				.forEach((result) => {
-					/*if (result) {
-						this.datasets.set(result.id, result.data);
-					}*/
 					this.datasets.set(result.id, result.data);
 				});
 		} catch (err) {
@@ -167,16 +157,12 @@ export default class InsightFacade implements IInsightFacade {
 		const txtFiles = Object.keys(zipFile.files);
 
 		const sectionPromises = txtFiles.map(async (file) => {
-			//if (!file.endsWith(".txt")) return [];
 			if (!txtFiles.some((singlefile) => singlefile.startsWith("courses/"))) {
-				// console.warn('invalid dir path');
 				throw new InsightError(`File "${file}" is in wrong dir`);
 			}
 			const fileContent = await zipFile.files[file].async("string");
-			//const jsonData = JSON.parse(fileContent);
 
 			if (!this.isJsonFormat(fileContent)) {
-				// console.warn('skipping non-json or incorrect formatted file: ${file}');
 				return [];
 			}
 
@@ -186,7 +172,6 @@ export default class InsightFacade implements IInsightFacade {
 					return jsonData.result;
 				}
 			} catch (_err) {
-				// console.error(`failed to parse file "${file}": ${err}`);
 				return [];
 			}
 		});
@@ -233,9 +218,6 @@ export default class InsightFacade implements IInsightFacade {
 	}
 
 	private validQuery(query: any): string {
-		/*if (query === null || typeof query !== "object") return false;
-		if (!("WHERE" in query) || !("OPTIONS" in query)) return false;
-		if (Object.keys(query).length !== 2) return false;*/
 		if (!query || typeof query !== "object" || !query.WHERE || !query.OPTIONS) {
 			throw new InsightError("Query is invalid");
 		}
@@ -290,28 +272,22 @@ export default class InsightFacade implements IInsightFacade {
 
 	private validOptions(query: any, ids: Set<string>): void {
 		if (!("COLUMNS" in query.OPTIONS) || Object.keys(query.OPTIONS).length === 0)
-			throw new InsightError("OPTIONS is invalid");
+			throw new InsightError("OPTIONS is invalid1");
 		if (!("ORDER" in query.OPTIONS) && Object.keys(query.OPTIONS).length !== 1)
-			throw new InsightError("OPTIONS is invalid");
+			throw new InsightError("OPTIONS is invalid2");
 		if ("ORDER" in query.OPTIONS && Object.keys(query.OPTIONS).length !== 2)
-			throw new InsightError("OPTIONS is invalid");
+			throw new InsightError("OPTIONS is invalid3");
 		this.validateColumns(query.OPTIONS.COLUMNS, ids);
 		if ("ORDER" in query.OPTIONS) {
 			if (typeof query.OPTIONS.ORDER === "string") {
 				this.validateOrder(query.OPTIONS.ORDER, query.OPTIONS.COLUMNS, ids);
+				return;
 			}
-			throw new InsightError("OPTIONS is invalid");
+			throw new InsightError("OPTIONS is invalid4");
 		}
 	}
 
 	private validateColumns(columns: string[], ids: Set<string>): void {
-		// check if all keys are valid
-		// return columns
-		// 	.map((key) => {
-		// 		if (typeof key !== "string") return false;
-		// 		return KeyUtil.isKey(key);
-		// 	})
-		// 	.every((k) => k);
 		const result = columns
 			.map((key) => {
 				if (typeof key !== "string") return false;
@@ -322,19 +298,18 @@ export default class InsightFacade implements IInsightFacade {
 			});
 
 		if (!result) {
-			throw new InsightError("OPTIONS is invalid");
+			throw new InsightError("OPTIONS is invalid5");
 		}
 	}
 
 	private validateOrder(order: string, columns: string[], ids: Set<string>): void {
-		if (!columns.includes(order)) throw new InsightError("OPTIONS is invalid"); // order key must be in columns
+		if (!columns.includes(order)) throw new InsightError("OPTIONS is invalid6"); // order key must be in columns
 		const parts = order.split("_");
-		if (parts.length !== 2) throw new InsightError("OPTIONS is invalid"); // order key must be in format key_name
+		if (parts.length !== 2) throw new InsightError("OPTIONS is invalid7"); // order key must be in format key_name
 		ids.add(parts[0]);
 	}
 
 	private performQueryHelper(query: any, data: any): InsightResult[] {
-		// TODO: perform query helper
 		const filterWhereData = this.filterData(data.data, query.WHERE);
 		const filterOptionsData = this.getFilteredDataOptions(filterWhereData, query.OPTIONS);
 
@@ -349,14 +324,10 @@ export default class InsightFacade implements IInsightFacade {
 		/*if (!where) return data;*/
 
 		if ("AND" in where) {
-			/*const resultSet: any[][] = where.AND.map((q: any) => this.filterData(data, q));
-			return QueryFilterUtil.intersect(resultSet);*/
 			return QueryFilterUtil.intersect(where.AND.map((q: any) => this.filterData(data, q)));
 		}
 
 		if ("OR" in where) {
-			/*const resultSet: any[][] = where.OR.map((q: any) => this.filterData(data, q));
-			return QueryFilterUtil.union(resultSet);*/
 			return QueryFilterUtil.union(where.OR.map((q: any) => this.filterData(data, q)));
 		}
 
@@ -365,12 +336,6 @@ export default class InsightFacade implements IInsightFacade {
 			const key = Object.keys(MCOMPARATOR)[0];
 			const value = MCOMPARATOR[key];
 			const field = KeyUtil.convertKey(key);
-
-			/*if ("GT" in where) return data.filter((item) => item[field] > value);
-			if ("LT" in where) return data.filter((item) => item[field] < value);
-			if ("EQ" in where) return data.filter((item) => item[field] === value);
-
-			throw new InsightError("MComparison error!");*/
 
 			if (typeof value !== "number") {
 				throw new InsightError("Comparison value must be a number");
@@ -400,16 +365,6 @@ export default class InsightFacade implements IInsightFacade {
 		throw new InsightError("Invalid filter in WHERE!");
 	}
 
-	/*private getFilteredDataOptions(filterWhereData: any[], options: any): InsightResult[] {
-		const val: string[] = options.COLUMNS; // list of columns
-		const col = filterWhereData.map((d) => Object.fromEntries(val.map((k) => [k, d[KeyUtil.convertKey(k)]])));
-
-		if ("ORDER" in options) {
-			const order = options.ORDER;
-			col.sort((a, b) => (a[order] > b[order] ? 1 : -1));
-		}
-		return col;
-	}*/
 	private getFilteredDataOptions(data: any[], options: any): InsightResult[] {
 		const columns: string[] = options.COLUMNS;
 		const results = data.map((d) => Object.fromEntries(columns.map((col) => [col, d[KeyUtil.convertKey(col)]])));
