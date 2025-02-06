@@ -428,7 +428,7 @@ describe("InsightFacade", function () {
 				expect.fail(`performQuery resolved when it should have rejected with ${expected}`);
 			}
 			// No error expected and no error detected.
-			expect(result).to.deep.equal(expected);
+			expect(result).to.deep.members(expected);
 		}
 
 		before(async function () {

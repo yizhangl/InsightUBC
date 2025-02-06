@@ -112,19 +112,14 @@ export default class InsightFacade implements IInsightFacade {
 		if (!this.validQuery(query)) {
 			throw new InsightError("Not Valid Query");
 		}
-		console.log("valid query"); // TODO: delete later
 		// Step 2: Perform query
 		const data = this.datasets.get(Constants.DATASETID);
 
 		if (!data) {
 			throw new InsightError("Dataset not found");
 		}
-		try {
-			// Step 3: Return result
-			return this.performQueryHelper(query, data);
-		} catch (err) {
-			throw new InsightError(`Failed to perform query: ${err}`);
-		}
+		// Step 3: Return result
+		return this.performQueryHelper(query, data);
 	}
 
 	public async listDatasets(): Promise<InsightDataset[]> {
@@ -237,6 +232,7 @@ export default class InsightFacade implements IInsightFacade {
 	private validQuery(query: any): boolean {
 		if (query === null || typeof query !== "object") return false;
 		if (!("WHERE" in query) || !("OPTIONS" in query)) return false;
+		if (Object.keys(query).length !== 2) return false;
 		if (!this.validWhere(query.WHERE)) return false;
 		if (!this.validOptions(query)) return false;
 		return true;
@@ -245,7 +241,7 @@ export default class InsightFacade implements IInsightFacade {
 	private validWhere(where: any): boolean {
 		// TODO: validate WHERE. OMG, it's soooooo complicated
 		// return true;
-		if (where === null || typeof where !== "object") return false;
+		if (where === null || typeof where !== "object" || where instanceof Array) return false;
 		if (Object.keys(where).length === 0) return true;
 
 		return this.validFilter(where);
@@ -253,10 +249,9 @@ export default class InsightFacade implements IInsightFacade {
 
 	private validFilter(where: any): boolean {
 		if ("AND" in where || "OR" in where) {
-			return (
-				Array.isArray(where.AND || where.OR) &&
-				(where.AND || where.OR).map((q: any) => this.validWhere(q)).every((q: any) => q)
-			);
+			if (!Array.isArray(where.AND || where.OR)) return false;
+			if ((where.AND || where.OR).length < 2) return false;
+			return (where.AND || where.OR).map((q: any) => this.validWhere(q)).every((q: any) => q);
 		}
 
 		if ("NOT" in where) {
@@ -283,13 +278,18 @@ export default class InsightFacade implements IInsightFacade {
 			if (typeof keys[0] !== "string") return false;
 			if (!KeyUtil.isSKey(keys[0])) return false;
 			if (typeof SCOMPARISON[keys[0]] !== "string") return false;
+			if (!KeyUtil.isWildcardKey(SCOMPARISON[keys[0]])) {
+				throw new InsightError('Invalid wildcard format: "${SCOMPARISON[keys[0]]}');
+			}
 		}
 
 		return true;
 	}
 
 	private validOptions(query: any): boolean {
-		if (!("COLUMNS" in query.OPTIONS) || query.OPTIONS.COLUMNS.length === 0) return false;
+		if (!("COLUMNS" in query.OPTIONS) || Object.keys(query.OPTIONS).length === 0) return false;
+		if (!("ORDER" in query.OPTIONS) && Object.keys(query.OPTIONS).length !== 1) return false;
+		if ("ORDER" in query.OPTIONS && Object.keys(query.OPTIONS).length !== 2) return false;
 		if (!this.validateColumns(query.OPTIONS.COLUMNS)) return false;
 		if ("ORDER" in query.OPTIONS && typeof query.OPTIONS.ORDER === "string")
 			return this.validateOrder(query.OPTIONS.ORDER, query.OPTIONS.COLUMNS);
@@ -314,12 +314,10 @@ export default class InsightFacade implements IInsightFacade {
 	private performQueryHelper(query: any, data: any): InsightResult[] {
 		// TODO: perform query helper
 		const filterWhereData = this.filterData(data.data, query.WHERE);
-		console.log("filterWhereData: ", filterWhereData.length);
 		const filterOptionsData = this.getFilteredDataOptions(filterWhereData, query.OPTIONS);
-		console.log("filterOptionsData: ", filterOptionsData.length);
 
 		if (filterOptionsData.length > InsightFacade.RESULT_LIMIT) {
-			throw new ResultTooLargeError();
+			throw new ResultTooLargeError("Too many results");
 		}
 		return filterOptionsData;
 	}
@@ -371,7 +369,6 @@ export default class InsightFacade implements IInsightFacade {
 	}
 
 	private getFilteredDataOptions(filterWhereData: any[], options: any): InsightResult[] {
-		console.log("getFilteredDataOptions");
 		const val: string[] = options.COLUMNS; // list of columns
 		const col = filterWhereData.map((d) => Object.fromEntries(val.map((k) => [k, d[KeyUtil.convertKey(k)]])));
 

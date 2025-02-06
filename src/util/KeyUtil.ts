@@ -25,7 +25,8 @@ export class KeyUtil {
 
 	public static isWildcardKey(key: string): boolean {
 		// TODO
-		return key.includes("*");
+		const validPattern = /^(\*?[^*]+\*?)$/;
+		return validPattern.test(key);
 	}
 
 	public static convertKey(key: string): string {
