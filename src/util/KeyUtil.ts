@@ -1,26 +1,30 @@
-import { Constants } from "../controller/InsightFacade";
-
 export class KeyUtil {
-	public static isKey(key: string): boolean {
-		return this.isMKey(key) || this.isSKey(key);
+	public static isKey(key: string, ids: Set<string>): boolean {
+		return this.isMKey(key, ids) || this.isSKey(key, ids);
 	}
 
-	public static isMKey(key: string): boolean {
+	public static isMKey(key: string, ids: Set<string>): boolean {
+		if (typeof key !== "string") return false;
+		if (!key.includes("_")) return false;
 		const parts = key.split("_");
 		if (parts.length !== 2) return false;
-		if (parts[0] !== Constants.DATASETID) return false;
 
 		const mKeys = ["avg", "pass", "fail", "audit", "year"];
-		return mKeys.includes(parts[1]);
+		if (!mKeys.includes(parts[1])) return false;
+		ids.add(parts[0]);
+		return true;
 	}
 
-	public static isSKey(key: string): boolean {
+	public static isSKey(key: string, ids: Set<string>): boolean {
+		if (typeof key !== "string") return false;
+		if (!key.includes("_")) return false;
 		const parts = key.split("_");
 		if (parts.length !== 2) return false;
-		if (parts[0] !== Constants.DATASETID) return false;
 
 		const sKeys = ["dept", "id", "instructor", "title", "uuid"];
-		return sKeys.includes(parts[1]);
+		if (!sKeys.includes(parts[1])) return false;
+		ids.add(parts[0]);
+		return true;
 	}
 
 	public static isWildcardKey(key: string): boolean {
