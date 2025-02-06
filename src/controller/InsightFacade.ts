@@ -149,7 +149,7 @@ export default class InsightFacade implements IInsightFacade {
 			throw new InsightError("Invalid Query");
 		}
 
-		const datasetId = this.extractDatasetId(typedQuery);
+		const datasetId = this.getDatasetId(typedQuery);
 
 		if (!this.datasets.has(datasetId)) {
 			throw new InsightError(`Dataset ${datasetId} not found`);
@@ -470,7 +470,7 @@ export default class InsightFacade implements IInsightFacade {
 		return results;
 	}
 
-	private extractDatasetId(query: any): string {
+	private getDatasetId(query: any): string {
 		if (typeof query !== "object" || query === null) throw new InsightError("Invalid Query: must be an object");
 
 		const typedQuery = query as { OPTIONS: { COLUMNS: string[] } }; // Explicit type assertion
