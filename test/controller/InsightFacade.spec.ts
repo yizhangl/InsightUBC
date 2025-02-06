@@ -460,6 +460,7 @@ describe("InsightFacade", function () {
 		it("[valid/q2.json] SELECT dept, avg WHERE avg < 60", checkQuery);
 		it("[valid/complex3.json] Complex example3", checkQuery);
 		it("[valid/simple2.json] SELECT dept, avg WHERE avg >= 97", checkQuery);
+		it("[valid/complex4.json] Without IS", checkQuery);
 
 		it("[invalid/invalid.json] Query missing WHERE", checkQuery);
 		it("[invalid/invalid2.json] not json", checkQuery);
