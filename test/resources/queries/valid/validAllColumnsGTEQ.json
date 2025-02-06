@@ -1,0 +1,33 @@
+{
+	"title": "SELECT * WHERE avg > 90 AND year == 2015 AND dept == '*dhe' ORDER BY avg",
+	"input": {
+		"WHERE": {
+			"AND": [
+				{
+					"GT": {
+						"sections_avg": 95
+					}
+				},
+				{
+					"IS": {
+						"sections_dept": "*dhe"
+					}
+				}
+			]
+		},
+		"OPTIONS":{
+			"COLUMNS":[
+				"sections_uuid",
+				"sections_avg"
+			],
+			"ORDER":"sections_avg"
+		}
+	},
+	"errorExpected": false,
+	"expected": [
+		{
+			"sections_uuid": "68539",
+			"sections_avg": 96.11
+		}
+	]
+}

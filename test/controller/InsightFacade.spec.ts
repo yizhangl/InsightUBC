@@ -524,5 +524,26 @@ describe("InsightFacade", function () {
 		it("[wildcard/no.json] Without asterisks", checkQuery);
 		it("[wildcard/only.json] Only asterisks", checkQuery);
 		it("[wildcard/right.json] Right with asterisks", checkQuery);
+		/*it(
+			"[valid/validAllColumns.json] SELECT * WHERE avg > 90 AND year == 2015 AND dept == '*dhe' ORDER BY avg",
+			checkQuery
+		);
+		it(
+			"[valid/validAllColumns1.json] SELECT * WHERE avg > 90 AND year == 2015 AND dept == '*dhe' ORDER BY avg",
+			checkQuery
+		);
+		it(
+			"[valid/validAllColumnsNoIS.json] SELECT * WHERE avg > 90 AND year == 2015 AND dept == '*dhe' ORDER BY avg",
+			checkQuery
+		);
+		it("[valid/validEQ.json] SELECT * WHERE avg > 90 AND year == 2015 AND dept == '*dhe' ORDER BY avg", checkQuery);
+		it(
+			"[valid/validAllColumnsGTEQ.json] SELECT * WHERE avg > 90 AND year == 2015 AND dept == '*dhe' ORDER BY avg",
+			checkQuery
+		);
+		it(
+			"[valid/validAllColumnsNoUUID.json] SELECT * WHERE avg > 90 AND year == 2015 AND dept == '*dhe' ORDER BY avg",
+			checkQuery
+		);*/
 	});
 });

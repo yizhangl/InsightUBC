@@ -30,7 +30,7 @@ export class KeyUtil {
 	public static isWildcardKey(key: string): boolean {
 		// TODO
 		const validPattern = /^(\*?[^*]+\*?)$/;
-		return validPattern.test(key);
+		return typeof key === "string" && validPattern.test(key);
 	}
 
 	public static convertKey(key: string): string {
