@@ -424,9 +424,8 @@ export default class InsightFacade implements IInsightFacade {
 			const value = MCOMPARATOR[key];
 			const field = KeyUtil.convertKey(key);
 
-			if (typeof value !== "number") {
-				throw new InsightError("Comparison value must be a number");
-			}
+			if (typeof value !== "number") throw new InsightError("Comparison value must be a number");
+
 			/*return data.filter((item) =>
 				where.GT ? item[field] > value : where.LT ? item[field] < value : item[field] === value
 			);*/
