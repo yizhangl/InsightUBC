@@ -63,7 +63,7 @@ export default class InsightFacade implements IInsightFacade {
 
 			const datasetInfo: InsightDataset = { id, kind, numRows: sections.length };
 			// add dataset to memory
-			this.datasets.set(id, { info: datasetInfo, data: sections });
+			this.datasets.set(id, { info: datasetInfo, data: null }); // lazy load
 			// add dataset to disk
 			await this.saveDatasetToDisk(id, { info: datasetInfo, data: sections });
 			return Array.from(this.datasets.keys());
@@ -135,12 +135,15 @@ export default class InsightFacade implements IInsightFacade {
 			await this.loadDatasetFromDisk(id);
 		}
 
-		const data = this.datasets.get(id);
+		let data = this.datasets.get(id);
 
 		// Step 3: Check if dataset exists
 		if (!data) {
 			throw new InsightError("Dataset not found");
 		}
+
+		if (!data.data) await this.loadDatasetFromDisk(id);
+		data = this.datasets.get(id);
 
 		// Step 4: Perform query
 
@@ -163,34 +166,6 @@ export default class InsightFacade implements IInsightFacade {
 				reject(new InsightError(`Failed to list datasets: ${err}`));
 			}
 		});
-	}
-
-	private async loadDatasets(): Promise<void> {
-		const folder = "./data";
-		if (!(await fs.pathExists(folder))) return;
-
-		try {
-			const files = await fs.readdir(folder);
-			const jsonFiles = files.filter((file) => file.endsWith(".json"));
-
-			const loadPromises = jsonFiles.map(async (file) => {
-				try {
-					const data = await fs.readJson(`${folder}/${file}`);
-					if (data.info && data.data) return { id: data.info.id, data };
-				} catch (err) {
-					throw new InsightError(`Failed to load dataset ${file}: ${err}`);
-				}
-			});
-
-			const results = await Promise.all(loadPromises);
-			results.forEach((result) => {
-				if (result) {
-					this.datasets.set(result.id, result.data);
-				}
-			});
-		} catch (err) {
-			throw new InsightError(`Failed to read data directory: ${err}`);
-		}
 	}
 
 	/*private async loadDatasets(): Promise<void> {
@@ -470,7 +445,7 @@ export default class InsightFacade implements IInsightFacade {
 	}
 
 	private async loadDatasetFromDisk(id: string): Promise<void> {
-		const folder = "./data/${id}.json";
+		const folder = `./data/${id}.json`;
 
 		if (!(await fs.pathExists(folder))) throw new InsightError(`Dataset with id ${id} not found on disk`);
 
