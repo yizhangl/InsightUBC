@@ -393,6 +393,78 @@ describe("InsightFacade", function () {
 				{ id: "sub2", kind: InsightDatasetKind.Sections, numRows: 6 },
 			]);
 		});
+
+		it("test 1 combine (add, list, remove", async function () {
+			await facade.addDataset("sub", subSections, InsightDatasetKind.Sections);
+			const result1 = await facade.listDatasets();
+			expect(result1).to.deep.equal([{ id: "sub", kind: InsightDatasetKind.Sections, numRows: 2 }]);
+
+			await facade.addDataset("sub2", subSections2, InsightDatasetKind.Sections);
+
+			const result2 = await facade.listDatasets();
+			expect(result2).to.have.lengthOf(2);
+			expect(result2).to.deep.equal([
+				{ id: "sub", kind: InsightDatasetKind.Sections, numRows: 2 },
+				{ id: "sub2", kind: InsightDatasetKind.Sections, numRows: 6 },
+			]);
+
+			const s = await facade.removeDataset("sub");
+
+			expect(s).to.equal("sub");
+			const result3 = await facade.listDatasets();
+			expect(result3).to.have.lengthOf(1);
+			expect(result3).to.deep.equal([{ id: "sub2", kind: InsightDatasetKind.Sections, numRows: 6 }]);
+		});
+
+		it("test 2 combine (add1234, remove4, add5, remove5, list, clearDisk(), add5", async function () {
+			await facade.addDataset("sub", subSections, InsightDatasetKind.Sections);
+			await facade.addDataset("sub2", subSections2, InsightDatasetKind.Sections);
+			await facade.addDataset("sub3", subSections, InsightDatasetKind.Sections);
+			await facade.addDataset("sub4", subSections2, InsightDatasetKind.Sections);
+
+			const result1 = await facade.listDatasets();
+			expect(result1).to.deep.equal([
+				{ id: "sub", kind: InsightDatasetKind.Sections, numRows: 2 },
+				{ id: "sub2", kind: InsightDatasetKind.Sections, numRows: 6 },
+				{ id: "sub3", kind: InsightDatasetKind.Sections, numRows: 2 },
+				{ id: "sub4", kind: InsightDatasetKind.Sections, numRows: 6 },
+			]);
+
+			const s1 = await facade.removeDataset("sub4");
+			expect(s1).to.equal("sub4");
+
+			const result2 = await facade.listDatasets();
+			expect(result2).to.deep.equal([
+				{ id: "sub", kind: InsightDatasetKind.Sections, numRows: 2 },
+				{ id: "sub2", kind: InsightDatasetKind.Sections, numRows: 6 },
+				{ id: "sub3", kind: InsightDatasetKind.Sections, numRows: 2 },
+			]);
+
+			await facade.addDataset("sub5", subSections, InsightDatasetKind.Sections);
+			const result3 = await facade.listDatasets();
+			expect(result3).to.deep.equal([
+				{ id: "sub", kind: InsightDatasetKind.Sections, numRows: 2 },
+				{ id: "sub2", kind: InsightDatasetKind.Sections, numRows: 6 },
+				{ id: "sub3", kind: InsightDatasetKind.Sections, numRows: 2 },
+				{ id: "sub5", kind: InsightDatasetKind.Sections, numRows: 2 },
+			]);
+
+			const s2 = await facade.removeDataset("sub5");
+			expect(s2).to.equal("sub5");
+			const result4 = await facade.listDatasets();
+			expect(result4).to.deep.equal([
+				{ id: "sub", kind: InsightDatasetKind.Sections, numRows: 2 },
+				{ id: "sub2", kind: InsightDatasetKind.Sections, numRows: 6 },
+				{ id: "sub3", kind: InsightDatasetKind.Sections, numRows: 2 },
+			]);
+
+			await clearDisk();
+			facade = new InsightFacade();
+
+			await facade.addDataset("sub5", subSections, InsightDatasetKind.Sections);
+			const result5 = await facade.listDatasets();
+			expect(result5).to.deep.equal([{ id: "sub5", kind: InsightDatasetKind.Sections, numRows: 2 }]);
+		});
 	});
 
 	describe("PerformQuery", function () {

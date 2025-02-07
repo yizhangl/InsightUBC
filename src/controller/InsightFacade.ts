@@ -40,6 +40,11 @@ export default class InsightFacade implements IInsightFacade {
 		const folder = `./data/${id}.json`;
 
 		if (!id.match(/^[^_]+$/) || id.trim().length === 0) throw new InsightError(`Invalid id: ${id}`);
+
+		if (!(await fs.pathExists("./data"))) {
+			this.datasets = new Map();
+		}
+
 		// change: if (this.datasets.has(id)) throw new InsightError(`Duplicate id: ${id}`);
 		if (this.datasets.has(id) || (await fs.pathExists(folder))) throw new InsightError(`Duplicate id: ${id}`);
 		// if kind is invalid, throw error
@@ -468,9 +473,7 @@ export default class InsightFacade implements IInsightFacade {
 	private async loadDatasetFromDisk(id: string): Promise<void> {
 		const folder = "./data/${id}.json";
 
-		if (!(await fs.pathExists(folder))) {
-			throw new InsightError(`Dataset with id ${id} not found on disk`);
-		}
+		if (!(await fs.pathExists(folder))) throw new InsightError(`Dataset with id ${id} not found on disk`);
 
 		try {
 			const dataset = await fs.readJson(folder);
