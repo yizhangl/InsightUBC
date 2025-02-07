@@ -30,15 +30,23 @@ export default class InsightFacade implements IInsightFacade {
 
 	constructor() {
 		this.datasets = new Map();
-		this.loadDatasets().catch((err) => {
+		/*this.loadDatasets().catch((err) => {
 			throw new InsightError(`Failed to load datasets from disk: ${err}`);
-		});
+		});*/
 	}
 
 	public async addDataset(id: string, content: string, kind: InsightDatasetKind): Promise<string[]> {
 		// if id is invalid, throw error
+		const folder = `./data/${id}.json`;
+
 		if (!id.match(/^[^_]+$/) || id.trim().length === 0) throw new InsightError(`Invalid id: ${id}`);
-		if (this.datasets.has(id)) throw new InsightError(`Duplicate id: ${id}`);
+
+		if (!(await fs.pathExists("./data"))) {
+			this.datasets = new Map();
+		}
+
+		// change: if (this.datasets.has(id)) throw new InsightError(`Duplicate id: ${id}`);
+		if (this.datasets.has(id) || (await fs.pathExists(folder))) throw new InsightError(`Duplicate id: ${id}`);
 		// if kind is invalid, throw error
 		if (kind !== InsightDatasetKind.Sections) throw new InsightError(`Invalid kind: ${kind}`);
 
@@ -90,21 +98,21 @@ export default class InsightFacade implements IInsightFacade {
 		return id;
 	}*/
 	public async removeDataset(id: string): Promise<string> {
+		const folder = `./data/${id}.json`;
+
 		if (!id.match(/^[^_]+$/) || id.trim().length === 0) {
 			throw new InsightError(`Invalid id: ${id}`);
 		}
 
-		if (!this.datasets.has(id)) {
+		if (!this.datasets.has(id) && !(await fs.pathExists(folder))) {
 			throw new NotFoundError(`Dataset with id: ${id} not exist in memory`);
 		}
 
-		const folder = `./data/${id}.json`;
+		// remove dataset from memory
+		this.datasets.delete(id);
 
 		try {
-			this.datasets.delete(id);
-			if (await fs.pathExists(folder)) {
-				await fs.unlink(folder);
-			}
+			await fs.unlink(folder);
 		} catch (err) {
 			throw new InsightError(`Failed to remove dataset from disk: ${err}`);
 		}
@@ -118,30 +126,32 @@ export default class InsightFacade implements IInsightFacade {
 	Result exceeds size limit → ResultTooLargeError
 	*/
 	public async performQuery(query: unknown): Promise<InsightResult[]> {
-		return new Promise((resolve, reject) => {
-			try {
-				// Step 1: Check if query is valid
-				const typedQuery = query as { WHERE: any; OPTIONS: any };
+		// Step 1: Check if query is valid
+		const typedQuery = query as { WHERE: any; OPTIONS: any };
+		const id: string = this.validQuery(typedQuery);
 
-				const id: string = this.validQuery(typedQuery);
-				const data = this.datasets.get(id);
+		// Step 2: Load dataset into memory if not already loaded
+		if (!this.datasets.has(id)) {
+			await this.loadDatasetFromDisk(id);
+		}
 
-				// Step 2: Perform query
-				if (!data) {
-					throw new InsightError("Dataset not found");
-				}
-				// Step 3: Return result
-				const filteredResults = this.filterData(data!.data, typedQuery.WHERE);
-				const result = this.getFilteredDataOptions(filteredResults, typedQuery.OPTIONS);
+		const data = this.datasets.get(id);
 
-				if (result.length > InsightFacade.RESULT_LIMIT) {
-					throw new ResultTooLargeError("Too many results");
-				}
-				resolve(result);
-			} catch (err) {
-				reject(err);
-			}
-		});
+		// Step 3: Check if dataset exists
+		if (!data) {
+			throw new InsightError("Dataset not found");
+		}
+
+		// Step 4: Perform query
+
+		const filteredResults = this.filterData(data!.data, typedQuery.WHERE);
+		const result = this.getFilteredDataOptions(filteredResults, typedQuery.OPTIONS);
+
+		if (result.length > InsightFacade.RESULT_LIMIT) {
+			throw new ResultTooLargeError("Too many results");
+		}
+
+		return result;
 	}
 
 	public async listDatasets(): Promise<InsightDataset[]> {
@@ -251,12 +261,22 @@ export default class InsightFacade implements IInsightFacade {
 		} catch (err) {
 			throw new InsightError(`Failed to save dataset to disk: ${err}`);
 		}
-	}*/
+	}
 
 	private async saveDatasetToDisk(id: string, dataset: InsightDatabase): Promise<void> {
 		const folder = "./data";
 		await fs.ensureDir(folder);
 		await fs.writeJson(`${folder}/${id}.json`, dataset, { spaces: 2 });
+	}*/
+
+	private async saveDatasetToDisk(id: string, dataset: InsightDatabase): Promise<void> {
+		const folder = "./data";
+		try {
+			await fs.ensureDir(folder);
+			await fs.writeJson(`${folder}/${id}.json`, dataset);
+		} catch (err) {
+			throw new InsightError(`Failed to save dataset to disk: ${err}`);
+		}
 	}
 
 	private isJsonFormat(fileContent: string): boolean {
@@ -404,9 +424,8 @@ export default class InsightFacade implements IInsightFacade {
 			const value = MCOMPARATOR[key];
 			const field = KeyUtil.convertKey(key);
 
-			if (typeof value !== "number") {
-				throw new InsightError("Comparison value must be a number");
-			}
+			if (typeof value !== "number") throw new InsightError("Comparison value must be a number");
+
 			/*return data.filter((item) =>
 				where.GT ? item[field] > value : where.LT ? item[field] < value : item[field] === value
 			);*/
@@ -448,5 +467,18 @@ export default class InsightFacade implements IInsightFacade {
 			}
 		}
 		return results;
+	}
+
+	private async loadDatasetFromDisk(id: string): Promise<void> {
+		const folder = "./data/${id}.json";
+
+		if (!(await fs.pathExists(folder))) throw new InsightError(`Dataset with id ${id} not found on disk`);
+
+		try {
+			const dataset = await fs.readJson(folder);
+			this.datasets.set(id, dataset);
+		} catch (err) {
+			throw new InsightError(`Failed to load dataset from disk: ${err}`);
+		}
 	}
 }
