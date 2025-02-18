@@ -45,6 +45,7 @@ describe("InsightFacade", function () {
 	let dirWrong: string;
 	// For testing the new campus dataset
 	let campus: string;
+	let lackroom1: string;
 
 	before(async function () {
 		// This block runs once and loads the datasets.
@@ -70,6 +71,9 @@ describe("InsightFacade", function () {
 
 		// Load the new campus dataset
 		campus = await getContentFromArchives("campus.zip");
+
+		// invalid campus room dataset
+		lackroom1 = await getContentFromArchives("lackroom1.zip");
 
 		// Just in case there is anything hanging around from a previous run of the test suite
 		await clearDisk();
@@ -345,28 +349,46 @@ describe("InsightFacade", function () {
 			}
 		});
 
+		it("should reject mismatched dataset kind with Room", async function () {
+			try {
+				await facade.addDataset("campus", campus, InsightDatasetKind.Sections);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.instanceof(InsightError);
+			}
+		});
+
+		it("should reject mismatched dataset kind with Room 2", async function () {
+			try {
+				await facade.addDataset("sections", subSections, InsightDatasetKind.Rooms);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.instanceof(InsightError);
+			}
+		});
+
 		// TODO
-		it("should reject datasets with empty sections with Room", async function () {
+		it("should reject datasets with no index htm, id", async function () {
 			try {
-				await facade.addDataset("invalid", emptySections, InsightDatasetKind.Sections);
+				await facade.addDataset("invalid", lackroom1, InsightDatasetKind.Rooms);
 				expect.fail("Should have thrown!");
 			} catch (err) {
 				expect(err).to.be.instanceof(InsightError);
 			}
 		});
 
-		it("should reject datasets with lack of column 1, id", async function () {
+		it("should reject datasets with no buildings-and-classrooms/", async function () {
 			try {
-				await facade.addDataset("invalid", lack1, InsightDatasetKind.Sections);
+				await facade.addDataset("invalid", lackroom2, InsightDatasetKind.Rooms);
 				expect.fail("Should have thrown!");
 			} catch (err) {
 				expect(err).to.be.instanceof(InsightError);
 			}
 		});
 
-		it("should reject datasets with lack of column 2, course", async function () {
+		it("should reject datasets with no discover/", async function () {
 			try {
-				await facade.addDataset("invalid", lack2, InsightDatasetKind.Sections);
+				await facade.addDataset("invalid", lackroom1, InsightDatasetKind.Rooms);
 				expect.fail("Should have thrown!");
 			} catch (err) {
 				expect(err).to.be.instanceof(InsightError);
