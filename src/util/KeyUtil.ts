@@ -51,4 +51,20 @@ export class KeyUtil {
 
 		return keyMap[keyName] ?? keyName;
 	}
+
+	public static isValidSection(section: any): boolean {
+		const sectionRequiredFields = [
+			"id",
+			"Course",
+			"Title",
+			"Professor",
+			"Subject",
+			"Year",
+			"Avg",
+			"Pass",
+			"Fail",
+			"Audit",
+		];
+		return sectionRequiredFields.every((field) => field in section);
+	}
 }

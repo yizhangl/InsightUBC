@@ -645,16 +645,14 @@ describe("InsightFacade", function () {
 
 			expect(result2).to.deep.equal([
 				{ id: "campus", kind: InsightDatasetKind.Rooms, numRows: 364 },
-				{ id: "sub", kind: InsightDatasetKind.Sections, numRows: 2 }
+				{ id: "sub", kind: InsightDatasetKind.Sections, numRows: 2 },
 			]);
 
 			const s1 = await facade.removeDataset("campus");
 			expect(s1).to.equal("campus");
 
 			const result3 = await facade.listDatasets();
-			expect(result3).to.deep.equal([
-				{ id: "sub", kind: InsightDatasetKind.Sections, numRows: 2 }
-			]);
+			expect(result3).to.deep.equal([{ id: "sub", kind: InsightDatasetKind.Sections, numRows: 2 }]);
 		});
 	});
 
