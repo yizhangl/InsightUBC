@@ -135,13 +135,26 @@ export class RoomDatasetService {
 
 		const buildingHtml = await buildingFile.async("text");
 		const buildingRoot = parse5.parse(buildingHtml);
-		const rows = this.findRows(buildingRoot); // TODO: this is empty
+		const rows: string[] = [];
+		this.findRoomTable(buildingRoot, rows); // TODO: this is empty. debug it
 		console.log(rows);
 
-		const geoLocation = await this.fetchGeolocation(building.address);
+		const geoLocation = await this.fetchGeolocation(building.address); // checked
 
+		// TODO: check this
 		const rooms = rows.map((row) => this.extractRoomData(row, building)).filter((r): r is any => r !== null);
+
 		return rooms.map((room) => ({ ...room, lat: geoLocation.lat, lon: geoLocation.lon }));
+	}
+
+	private findRoomTable(node: any, rows: any[]): void {
+		if ("nodeName" in node && node.nodeName === "tbody") {
+			rows.push(node);
+		}
+
+		if ("childNodes" in node) {
+			node.childNodes.forEach((child: any) => this.findRoomTable(child, rows));
+		}
 	}
 
 	/**
