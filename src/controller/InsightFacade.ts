@@ -11,8 +11,7 @@ import fs from "fs-extra";
 import { KeyUtil } from "../util/KeyUtil";
 import { SectionDatasetService } from "../service/SectionDatasetService";
 import { SectionQueryService } from "../service/SectionQueryService";
-
-// import { RoomDatasetService } from "../service/RoomDatasetService";
+import { RoomDatasetService } from "../service/RoomDatasetService";
 
 /**
  * This is the main programmatic entry point for the project.
@@ -29,7 +28,7 @@ export default class InsightFacade implements IInsightFacade {
 	private datasets: Map<string, InsightDatabase>; // string is the id
 	public static RESULT_LIMIT = 5000;
 	private sectionDatasetService = new SectionDatasetService();
-	// private roomDatasetService = new RoomDatasetService();
+	private roomDatasetService = new RoomDatasetService();
 	private sectionQueryService = new SectionQueryService();
 
 	constructor() {
@@ -48,21 +47,29 @@ export default class InsightFacade implements IInsightFacade {
 			throw new InsightError(`Invalid kind: ${kind}`);
 
 		// parse files
-		let sections: any[] = [];
+		let extractedData: any[] = [];
 		try {
-			sections = await this.sectionDatasetService.extractSections(content);
-			if (!sections.every((section) => KeyUtil.isValidSection(section))) {
-				throw new InsightError("Dataset contains invalid sections");
+			if (kind === InsightDatasetKind.Sections) {
+				extractedData = await this.sectionDatasetService.extractSections(content);
+				if (!extractedData.every((section) => KeyUtil.isValidSection(section))) {
+					throw new InsightError("Dataset contains invalid sections");
+				}
+			} else if (kind === InsightDatasetKind.Rooms) {
+				extractedData = await this.roomDatasetService.extractRooms(content);
+				// if (!extractedData.every((room) => KeyUtil.isValidRoom(room))) {
+				// 	throw new InsightError("Dataset contains invalid rooms");
+				// }
 			}
-			if (sections.length === 0) {
+
+			if (extractedData.length === 0) {
 				throw new InsightError(`Invalid dataset: ${id}`);
 			}
 
-			const datasetInfo: InsightDataset = { id, kind, numRows: sections.length };
+			const datasetInfo: InsightDataset = { id, kind, numRows: extractedData.length };
 			// add dataset to memory
-			this.datasets.set(id, { info: datasetInfo, data: sections });
+			this.datasets.set(id, { info: datasetInfo, data: extractedData });
 			// add dataset to disk
-			await this.sectionDatasetService.saveDatasetToDisk(id, { info: datasetInfo, data: sections });
+			await this.sectionDatasetService.saveDatasetToDisk(id, { info: datasetInfo, data: extractedData });
 
 			return Array.from(this.datasets.keys());
 		} catch (err) {
