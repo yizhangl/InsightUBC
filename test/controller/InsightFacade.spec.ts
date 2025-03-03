@@ -435,6 +435,8 @@ describe("InsightFacade", function () {
 		it("should successfully add a valid dataset with Room", async function () {
 			const result = await facade.addDataset("rooms", campus, InsightDatasetKind.Rooms);
 			expect(result).to.deep.equal(["rooms"]);
+			//const resultList = await facade.listDatasets();
+			//expect(resultList).to.deep.equal({ id: "campus", kind: InsightDatasetKind.Rooms, numRows: 364 });
 		});
 	});
 
