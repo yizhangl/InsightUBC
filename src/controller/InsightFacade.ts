@@ -10,7 +10,7 @@ import {
 import fs from "fs-extra";
 import { KeyUtil } from "../util/KeyUtil";
 import { SectionDatasetService } from "../service/SectionDatasetService";
-import { SectionQueryService } from "../service/SectionQueryService";
+import { QueryService } from "../service/QueryService";
 import { RoomDatasetService } from "../service/RoomDatasetService";
 
 /**
@@ -29,7 +29,7 @@ export default class InsightFacade implements IInsightFacade {
 	public static RESULT_LIMIT = 5000;
 	private sectionDatasetService = new SectionDatasetService();
 	private roomDatasetService = new RoomDatasetService();
-	private sectionQueryService = new SectionQueryService();
+	private queryService = new QueryService();
 
 	constructor() {
 		this.datasets = new Map();
@@ -113,7 +113,7 @@ export default class InsightFacade implements IInsightFacade {
 		return new Promise((resolve, reject) => {
 			try {
 				// Step 1: Check if query is valid
-				const id: string = this.sectionQueryService.validQuery(query);
+				const id: string = this.queryService.validQuery(query);
 				const data = this.datasets.get(id);
 
 				// Step 2: Perform query
@@ -121,7 +121,7 @@ export default class InsightFacade implements IInsightFacade {
 					throw new InsightError("Dataset not found");
 				}
 				// Step 3: Return result
-				const result = this.sectionQueryService.performQueryHelper(query, data);
+				const result = this.queryService.performQueryHelper(query, data);
 				resolve(result);
 			} catch (err) {
 				reject(err);

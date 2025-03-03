@@ -1,3 +1,5 @@
+import { InsightError } from "../controller/IInsightFacade";
+
 export class KeyUtil {
 	public static isKey(key: string, ids: Set<string>): boolean {
 		return this.isMKey(key, ids) || this.isSKey(key, ids);
@@ -9,8 +11,9 @@ export class KeyUtil {
 		const parts = key.split("_");
 		if (parts.length !== 2) return false;
 
-		const mKeys = ["avg", "pass", "fail", "audit", "year"];
-		if (!mKeys.includes(parts[1])) return false;
+		const sectionKeys = ["avg", "pass", "fail", "audit", "year"];
+		const roomKeys = ["lat", "lon", "seats"];
+		if (!sectionKeys.concat(roomKeys).includes(parts[1])) return false;
 		ids.add(parts[0]);
 		return true;
 	}
@@ -21,8 +24,9 @@ export class KeyUtil {
 		const parts = key.split("_");
 		if (parts.length !== 2) return false;
 
-		const sKeys = ["dept", "id", "instructor", "title", "uuid"];
-		if (!sKeys.includes(parts[1])) return false;
+		const sectionKeys = ["dept", "id", "instructor", "title", "uuid"];
+		const roomKeys = ["fullname", "shortname", "number", "name", "address", "type", "furniture", "href"];
+		if (!sectionKeys.concat(roomKeys).includes(parts[1])) return false;
 		ids.add(parts[0]);
 		return true;
 	}
@@ -66,5 +70,30 @@ export class KeyUtil {
 			"Audit",
 		];
 		return sectionRequiredFields.every((field) => field in section);
+	}
+
+	public static getKey(query: any): string {
+		const keys1 = Object.keys(query);
+		if (keys1.length > 1) throw new InsightError("More than one key in the query");
+		return keys1[0];
+	}
+
+	public static isApplyToken(applyToken: string): boolean {
+		return ["MAX", "MIN", "AVG", "COUNT", "SUM"].includes(applyToken);
+	}
+
+	public static validApplyKey(applyKey: string): boolean {
+		return !applyKey.includes("_");
+	}
+
+	public static validKeyWithApplyToken(key: string, applyToken: string): boolean {
+		if (["MAX", "MIN", "AVG", "SUM"].includes(applyToken)) {
+			if (!this.isMKey(key, new Set())) return false;
+		}
+		return true;
+	}
+
+	public static isDirection(dir: string): boolean {
+		return ["UP", "DOWN"].includes(dir);
 	}
 }

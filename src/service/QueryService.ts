@@ -3,19 +3,40 @@ import { QueryFilterUtil } from "../util/QueryFilterUtil";
 import { KeyUtil } from "../util/KeyUtil";
 import InsightFacade from "../controller/InsightFacade";
 
-export class SectionQueryService {
+export class QueryService {
 	// validate query
 	public validQuery(query: any): string {
-		if (!query || typeof query !== "object" || !query.WHERE || !query.OPTIONS) {
+		if (!query || typeof query !== "object") {
 			throw new InsightError("Query is invalid");
 		}
-		if (Object.keys(query).length !== 2) throw new InsightError("Query is invalid");
+
+		const queryKeys = Object.keys(query);
+		const expectedKeys = new Set(["WHERE", "OPTIONS"]);
+		const expectedKeysForTrans = new Set(["WHERE", "OPTIONS", "TRANSFORMATIONS"]);
+
+		if (queryKeys.length === expectedKeys.size) {
+			if (!queryKeys.every((key) => expectedKeys.has(key))) {
+				throw new InsightError("Query must contain only WHERE and OPTIONS");
+			}
+		} else if (queryKeys.length === expectedKeysForTrans.size) {
+			if (!queryKeys.every((key) => expectedKeysForTrans.has(key))) {
+				throw new InsightError("Query must contain only WHERE, OPTIONS, and TRANSFORMATIONS");
+			}
+		} else {
+			throw new InsightError("Query must have exactly WHERE and OPTIONS, or WHERE, OPTIONS, and TRANSFORMATIONS");
+		}
 
 		const ids = new Set<string>();
+		const applyKeys: string[] = [];
+
+		if ("TRANSFORMATIONS" in queryKeys) {
+			const fullKeys = this.validTrans(query.TRANSFORMATIONS, ids, applyKeys);
+			this.validOptionsWithTrans(fullKeys, query.query.OPTIONS);
+		}
 
 		this.validWhere(query.WHERE, ids);
 		this.validIds(ids);
-		this.validOptions(query, ids);
+		this.validOptions(query, ids, applyKeys);
 		this.validIds(ids);
 		return Array.from(ids.values())[0];
 	}
@@ -33,7 +54,7 @@ export class SectionQueryService {
 		if (keys.length > 1) throw new InsightError("More than one key in WHERE");
 		if (keys.length === 0) return;
 
-		this.validFilter(where, ids); // TODO: where or where[keys[0]]
+		this.validFilter(where, ids);
 	}
 
 	private validFilter(where: any, ids: Set<string>): void {
@@ -58,28 +79,28 @@ export class SectionQueryService {
 		QueryFilterUtil.validIS(where, ids);
 	}
 
-	private validOptions(query: any, ids: Set<string>): void {
+	private validOptions(query: any, ids: Set<string>, applyKeys: string[]): void {
 		if (!("COLUMNS" in query.OPTIONS) || Object.keys(query.OPTIONS).length === 0)
 			throw new InsightError("OPTIONS is invalid1");
 		if (!("ORDER" in query.OPTIONS) && Object.keys(query.OPTIONS).length !== 1)
 			throw new InsightError("OPTIONS is invalid2");
 		if ("ORDER" in query.OPTIONS && Object.keys(query.OPTIONS).length !== 2)
 			throw new InsightError("OPTIONS is invalid3");
-		this.validateColumns(query.OPTIONS.COLUMNS, ids);
+		this.validateColumns(query.OPTIONS.COLUMNS, ids, applyKeys);
 		if ("ORDER" in query.OPTIONS) {
-			if (typeof query.OPTIONS.ORDER === "string") {
-				this.validateOrder(query.OPTIONS.ORDER, query.OPTIONS.COLUMNS, ids);
+			if (typeof query.OPTIONS.ORDER === "string" || typeof query.OPTIONS.ORDER === "object") {
+				this.validateOrder(query.OPTIONS.ORDER, query.OPTIONS.COLUMNS, ids, applyKeys);
 				return;
 			}
 			throw new InsightError("OPTIONS is invalid4");
 		}
 	}
 
-	private validateColumns(columns: string[], ids: Set<string>): void {
+	private validateColumns(columns: string[], ids: Set<string>, applyKeys: string[]): void {
 		const result = columns
 			.map((key) => {
 				if (typeof key !== "string") return false;
-				return KeyUtil.isKey(key, ids);
+				return KeyUtil.isKey(key, ids) || applyKeys.includes(key);
 			})
 			.every((k) => {
 				return k;
@@ -90,11 +111,26 @@ export class SectionQueryService {
 		}
 	}
 
-	private validateOrder(order: string, columns: string[], ids: Set<string>): void {
-		if (!columns.includes(order)) throw new InsightError("OPTIONS is invalid6"); // order key must be in columns
-		const parts = order.split("_");
-		if (parts.length !== 2) throw new InsightError("OPTIONS is invalid7"); // order key must be in format key_name
-		ids.add(parts[0]);
+	private validateOrder(order: any, columns: string[], ids: Set<string>, applyKeys: string[]): void {
+		if (typeof order === "string") {
+			if (!columns.includes(order) && !applyKeys.includes(order)) throw new InsightError("OPTIONS is invalid6");
+			if (applyKeys.includes(order)) return;
+			const parts = order.split("_");
+			if (parts.length !== 2) throw new InsightError("OPTIONS is invalid7"); // order key must be in format key_name
+			ids.add(parts[0]);
+		} else {
+			const keys = Object.keys(order);
+			if (keys.length !== 2 && keys.includes("dir") && keys.includes("keys"))
+				throw new InsightError("OPTIONS is invalid8");
+			const dir = order.dir;
+			if (!KeyUtil.isDirection(dir)) throw new InsightError("dir is wrong");
+			const anykeys = order.keys;
+			if (!(Array.isArray(anykeys) && anykeys.length > 0)) throw new InsightError("anykeys is invalid");
+			const result = anykeys.every((key) => {
+				return columns.includes(key) || applyKeys.includes(key);
+			});
+			if (!result) throw new InsightError("OPTIONS is invalid9");
+		}
 	}
 
 	// perform query
@@ -173,5 +209,65 @@ export class SectionQueryService {
 			}
 		}
 		return results;
+	}
+
+	private validTrans(trans: any, ids: Set<string>, applyKeys: string[]): string[] {
+		if (!trans || typeof trans !== "object" || !trans.GROUP || !trans.APPLY) {
+			throw new InsightError("Query is invalid");
+		}
+		if (Object.keys(trans).length !== 2) throw new InsightError("Query is invalid");
+
+		this.validGroup(trans.GROUP, ids);
+		this.validApply(trans.APPLY, ids, applyKeys);
+		return applyKeys.concat(trans.GROUP);
+	}
+
+	private validGroup(group: string[], ids: Set<string>): void {
+		const result = group
+			.map((key) => {
+				if (typeof key !== "string") return false;
+				return KeyUtil.isKey(key, ids);
+			})
+			.every((k) => {
+				return k;
+			});
+
+		if (!result) {
+			throw new InsightError("Group key is invalid");
+		}
+	}
+
+	private validApply(applyRules: any[], ids: Set<string>, applyKeys: string[]): void {
+		applyRules.forEach((applyRule) => {
+			if (typeof applyRule !== "object") throw new InsightError("Apply rule is invalid");
+
+			const applyKey = KeyUtil.getKey(applyRule);
+			const value = applyRule[applyKey];
+
+			if (typeof value !== "object") throw new InsightError("Apply value is invalid");
+			const applyToken = KeyUtil.getKey(value);
+			const key = value[applyToken];
+
+			if (
+				KeyUtil.isKey(key, ids) &&
+				KeyUtil.isApplyToken(applyToken) &&
+				KeyUtil.validApplyKey(applyKey) &&
+				KeyUtil.validKeyWithApplyToken(key, applyToken)
+			) {
+				applyKeys.push(applyKey);
+			} else {
+				throw new InsightError("Apply rule is invalid");
+			}
+		});
+	}
+
+	private validOptionsWithTrans(fullKeys: string[], options: any): void {
+		const columns = options.COLUMNS;
+		const result = columns.every((key: string) => {
+			return fullKeys.includes(key);
+		});
+		if (!result) {
+			throw new InsightError("Keys in COLUMNS must be in GROUP or APPLY when TRANSFORMATIONS is present");
+		}
 	}
 }
