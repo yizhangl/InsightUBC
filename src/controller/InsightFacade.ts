@@ -57,7 +57,7 @@ export default class InsightFacade implements IInsightFacade {
 				}
 			} else if (kind === InsightDatasetKind.Rooms) {
 				extractedData = await this.roomDatasetService.extractRooms(content);
-				console.log(`Extracted ${extractedData.length} rooms`);
+				// console.log(`Extracted ${extractedData.length} rooms`);
 				// if (!extractedData.every((room) => KeyUtil.isValidRoom(room))) {
 				// 	throw new InsightError("Dataset contains invalid rooms");
 				// }
@@ -74,7 +74,7 @@ export default class InsightFacade implements IInsightFacade {
 			await this.sectionDatasetService.saveDatasetToDisk(id, { info: datasetInfo, data: extractedData });
 			return Array.from(this.datasets.keys());
 		} catch (err) {
-			console.error(`Failed to parse dataset: ${err}`);
+			// console.error(`Failed to parse dataset: ${err}`);
 			throw new InsightError(`Failed to parse dataset: ${err}`);
 		}
 	}
