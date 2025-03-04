@@ -43,6 +43,14 @@ describe("InsightFacade", function () {
 	let emptyFolder: string;
 	let strangeFolder: string;
 	let dirWrong: string;
+	// For testing the new campus dataset
+	let campus: string;
+	let lackroom1: string;
+	let lackroom2: string;
+	let lackroom3: string;
+	let lackroom4: string;
+	let lackroom5: string;
+	let lacktype: string;
 
 	before(async function () {
 		// This block runs once and loads the datasets.
@@ -65,6 +73,17 @@ describe("InsightFacade", function () {
 		lack8 = await getContentFromArchives("lack8.zip");
 		lack9 = await getContentFromArchives("lack9.zip");
 		lack10 = await getContentFromArchives("lack10.zip");
+
+		// Load the new campus dataset
+		campus = await getContentFromArchives("campus.zip");
+
+		// invalid campus room dataset
+		lackroom1 = await getContentFromArchives("lackroom1.zip");
+		lackroom2 = await getContentFromArchives("lackroom2.zip");
+		lackroom3 = await getContentFromArchives("lackroom3.zip");
+		lackroom4 = await getContentFromArchives("lackroom4.zip");
+		lackroom5 = await getContentFromArchives("lackroom5.zip");
+		lacktype = await getContentFromArchives("lacktype.zip");
 
 		// Just in case there is anything hanging around from a previous run of the test suite
 		await clearDisk();
@@ -270,6 +289,157 @@ describe("InsightFacade", function () {
 		});
 	});
 
+	describe("AddDataset with kind: Room", function () {
+		beforeEach(async function () {
+			await clearDisk();
+			facade = new InsightFacade();
+		});
+
+		it("should reject with an empty dataset id with Room", async function () {
+			try {
+				await facade.addDataset("", campus, InsightDatasetKind.Rooms);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.instanceof(InsightError);
+			}
+		});
+
+		it("should reject ids with underscore with Room", async function () {
+			try {
+				await facade.addDataset("invalid_id", campus, InsightDatasetKind.Rooms);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.instanceof(InsightError);
+			}
+		});
+
+		it("should reject ids with only whitespace with Room ", async function () {
+			try {
+				await facade.addDataset("  ", campus, InsightDatasetKind.Rooms);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.instanceof(InsightError);
+			}
+		});
+
+		it("should reject with duplicate dataset ids with Room", async function () {
+			try {
+				await facade.addDataset("campus", campus, InsightDatasetKind.Rooms);
+				await facade.addDataset("campus", campus, InsightDatasetKind.Rooms);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.instanceof(InsightError);
+			}
+		});
+
+		it("should reject invalid dataset content with Room", async function () {
+			try {
+				await facade.addDataset("campus", "invalid", InsightDatasetKind.Rooms);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.instanceof(InsightError);
+			}
+		});
+
+		it("should reject invalid dataset content with null Room", async function () {
+			try {
+				await facade.addDataset("campus", null as any, InsightDatasetKind.Rooms);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.instanceof(InsightError);
+			}
+		});
+
+		it("should reject invalid dataset content with empty string Room", async function () {
+			try {
+				await facade.addDataset("campus", "", InsightDatasetKind.Rooms);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.instanceof(InsightError);
+			}
+		});
+
+		it("should reject mismatched dataset kind with Room", async function () {
+			try {
+				await facade.addDataset("campus", campus, InsightDatasetKind.Sections);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.instanceof(InsightError);
+			}
+		});
+
+		it("should reject mismatched dataset kind with Room 2", async function () {
+			try {
+				await facade.addDataset("sections", subSections, InsightDatasetKind.Rooms);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.instanceof(InsightError);
+			}
+		});
+
+		// TODO
+		it("should reject datasets with no index htm, id", async function () {
+			try {
+				await facade.addDataset("invalid", lackroom1, InsightDatasetKind.Rooms);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.instanceof(InsightError);
+			}
+		});
+
+		it("should reject datasets with no buildings-and-classrooms/", async function () {
+			try {
+				await facade.addDataset("invalid", lackroom2, InsightDatasetKind.Rooms);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.instanceof(InsightError);
+			}
+		});
+
+		it("should reject datasets with no discover/", async function () {
+			try {
+				await facade.addDataset("invalid", lackroom3, InsightDatasetKind.Rooms);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.instanceof(InsightError);
+			}
+		});
+
+		it("should reject datasets with room under buildings-and-classrooms/", async function () {
+			try {
+				await facade.addDataset("invalid", lackroom4, InsightDatasetKind.Rooms);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.instanceof(InsightError);
+			}
+		});
+
+		it("should reject datasets with only one invalid room under buildings-and-classrooms/", async function () {
+			try {
+				await facade.addDataset("invalid", lackroom5, InsightDatasetKind.Rooms);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.instanceof(InsightError);
+			}
+		});
+
+		it("should reject datasets with invalid type", async function () {
+			try {
+				await facade.addDataset("invalid", lacktype, InsightDatasetKind.Rooms);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.instanceof(InsightError);
+			}
+		});
+
+		it("should successfully add a valid dataset with Room", async function () {
+			const result = await facade.addDataset("rooms", campus, InsightDatasetKind.Rooms);
+			expect(result).to.deep.equal(["rooms"]);
+			//const resultList = await facade.listDatasets();
+			//expect(resultList).to.deep.equal({ id: "campus", kind: InsightDatasetKind.Rooms, numRows: 364 });
+		});
+	});
+
 	describe("RemoveDataset", function () {
 		beforeEach(async function () {
 			await clearDisk();
@@ -465,6 +635,27 @@ describe("InsightFacade", function () {
 			const result5 = await facade.listDatasets();
 			expect(result5).to.deep.equal([{ id: "sub5", kind: InsightDatasetKind.Sections, numRows: 2 }]);
 		});
+
+		// for dataset room
+		it("Add one Room Dataset, one Section Dataset, ", async function () {
+			await facade.addDataset("campus", campus, InsightDatasetKind.Rooms);
+			const result1 = await facade.listDatasets();
+			expect(result1).to.deep.equal([{ id: "campus", kind: InsightDatasetKind.Rooms, numRows: 364 }]);
+
+			await facade.addDataset("sub", subSections, InsightDatasetKind.Sections);
+			const result2 = await facade.listDatasets();
+
+			expect(result2).to.deep.equal([
+				{ id: "campus", kind: InsightDatasetKind.Rooms, numRows: 364 },
+				{ id: "sub", kind: InsightDatasetKind.Sections, numRows: 2 },
+			]);
+
+			const s1 = await facade.removeDataset("campus");
+			expect(s1).to.equal("campus");
+
+			const result3 = await facade.listDatasets();
+			expect(result3).to.deep.equal([{ id: "sub", kind: InsightDatasetKind.Sections, numRows: 2 }]);
+		});
 	});
 
 	describe("PerformQuery", function () {
@@ -617,5 +808,8 @@ describe("InsightFacade", function () {
 			"[valid/validAllColumnsNoUUID.json] SELECT * WHERE avg > 90 AND year == 2015 AND dept == '*dhe' ORDER BY avg",
 			checkQuery
 		);*/
+
+		// for dataset room
+		it("[valid/validRoom1.json] valid room test 1", checkQuery);
 	});
 });
