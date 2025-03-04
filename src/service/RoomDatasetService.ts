@@ -163,17 +163,6 @@ export class RoomDatasetService {
 	}
 
 	private findRoomTable(root: any, rows: any[]): void {
-		/*if ("nodeName" in node && node.nodeName === "tbody") {
-			node.childNodes.forEach((child: any) => {
-				if ("nodeName" in child && child.nodeName === "tr") {
-					rows.push(parse5.serialize(child));
-				}
-			});
-		}
-
-		if ("childNodes" in node) {
-			node.childNodes.forEach((child: any) => this.findRoomTable(child, rows));
-		}*/
 		if (!root?.childNodes) return;
 
 		for (const child of root.childNodes) {
@@ -217,7 +206,7 @@ export class RoomDatasetService {
 			else if (className.includes("views-field-nothing")) roomData.href = this.extractHref(cell);
 		});
 
-		return roomData.roomNumber && roomData.seats >= 0 && roomData.type && roomData.furniture
+		return roomData.roomNumber && roomData.seats >= 0 && roomData.type !== null && roomData.furniture
 			? {
 					...roomData,
 					fullname: building.fullname,
