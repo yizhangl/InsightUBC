@@ -29,13 +29,15 @@ export class QueryService {
 		const ids = new Set<string>();
 		const applyKeys: string[] = [];
 
-		if ("TRANSFORMATIONS" in queryKeys) {
+		if (queryKeys.includes("TRANSFORMATIONS")) {
 			const fullKeys = this.validTrans(query.TRANSFORMATIONS, ids, applyKeys);
-			this.validOptionsWithTrans(fullKeys, query.query.OPTIONS);
+			console.log("Full keys:", fullKeys);
+			this.validOptionsWithTrans(fullKeys, query.OPTIONS);
 		}
 
 		this.validWhere(query.WHERE, ids);
 		this.validIds(ids);
+		console.log("New apply keys:", applyKeys);
 		this.validOptions(query, ids, applyKeys);
 		this.validIds(ids);
 		return Array.from(ids.values())[0];
@@ -144,7 +146,7 @@ export class QueryService {
 		let transformedData = filterWhereData;
 		console.log(query);
 		if (query.TRANSFORMATIONS) {
-			transformedData = this.applyTransformations (query.TRANSFORMATIONS, transformedData);
+			transformedData = this.applyTransformations(query.TRANSFORMATIONS, transformedData);
 			console.log("Transformed Data:", transformedData);
 		}
 
@@ -223,11 +225,48 @@ export class QueryService {
 
 		if ("ORDER" in options) {
 			const order = options.ORDER;
-			if (typeof order === "string") {
-				results.sort((a, b) => (a[order] > b[order] ? 1 : a[order] < b[order] ? -1 : 0));
-			}
+			return this.performSort(order, results);
 		}
 		return results;
+	}
+
+	private performSort(order: any, data: any[]): any[] {
+		return data.sort((a: any, b: any) => {
+			const { dir, keys } = this.getDirAndKeys(order);
+
+			while (keys.length > 0) {
+				const key: string | undefined = keys.shift();
+				if (!key) {
+					return 0;
+				}
+
+				const valA = a[key];
+				const valB = b[key];
+				if (typeof valA !== "number") {
+					if (valA < valB || valB < valA) {
+						const isALessThanB = valA < valB ? -1 : 1;
+						return dir === "UP" ? isALessThanB : -1 * isALessThanB;
+					}
+				}
+				if (valA - valB !== 0) {
+					return dir === "UP" ? valA - valB : -1 * (valA - valB);
+				}
+			}
+			return 0;
+		});
+	}
+
+	private getDirAndKeys(order: any): { dir: string; keys: string[] } {
+		let dir = "UP";
+		let keys: string[] = [];
+
+		if (typeof order !== "string") {
+			dir = order.dir;
+			keys = keys.concat(order.keys);
+		} else {
+			keys.push(order);
+		}
+		return { dir, keys };
 	}
 
 	private validTrans(trans: any, ids: Set<string>, applyKeys: string[]): string[] {
@@ -238,6 +277,7 @@ export class QueryService {
 
 		this.validGroup(trans.GROUP, ids);
 		this.validApply(trans.APPLY, ids, applyKeys);
+		console.log("Apply keys:", applyKeys);
 		return applyKeys.concat(trans.GROUP);
 	}
 
@@ -281,6 +321,7 @@ export class QueryService {
 	}
 
 	private validOptionsWithTrans(fullKeys: string[], options: any): void {
+		console.log("1");
 		const columns = options.COLUMNS;
 		const result = columns.every((key: string) => {
 			return fullKeys.includes(key);
@@ -312,7 +353,7 @@ export class QueryService {
 				const applyToken = Object.keys(applyRule[applyKey])[0];
 				const targetKey = applyRule[applyKey][applyToken];
 
-				const values = entries.map(e => e[targetKey]).filter(v => typeof v === "number");
+				const values = entries.map((e) => e[targetKey]).filter((v) => typeof v === "number");
 				if (values.length === 0) {
 					NEntry[applyKey] = null;
 					continue;
