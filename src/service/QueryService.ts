@@ -135,20 +135,39 @@ export class QueryService {
 
 	// perform query
 	public performQueryHelper(query: any, data: any): InsightResult[] {
+		console.log("Original Data Size:", data.data.length);
 		const filterWhereData = this.filterData(data.data, query.WHERE);
+		console.log("Filtered Data Size:", filterWhereData.length);
 		//console.log(filterWhereData.length);
-		const filterOptionsData = this.getFilteredDataOptions(filterWhereData, query.OPTIONS);
+		//const filterOptionsData = this.getFilteredDataOptions(filterWhereData, query.OPTIONS);
 
-		if (filterOptionsData.length > InsightFacade.RESULT_LIMIT) {
+		let transformedData = filterWhereData;
+		console.log(query);
+		if (query.TRANSFORMATIONS) {
+			transformedData = this.applyTransformations (query.TRANSFORMATIONS, transformedData);
+			console.log("Transformed Data:", transformedData);
+		}
+
+		console.log(query.OPTIONS.COLUMNS);
+		const projectData = this.getFilteredDataOptions(transformedData, query.OPTIONS);
+		console.log("Projected Data:", projectData);
+
+		/*if (query.OPTIONS.ORDER) {
+			this.applySorting(query.OPTIONS.ORDER, projectData);
+		}*/
+
+		console.log("Final Result Data:", projectData);
+
+		if (projectData.length > InsightFacade.RESULT_LIMIT) {
 			throw new ResultTooLargeError("Too many results");
 		}
 		//console.log(filterOptionsData.length);
-		return filterOptionsData;
+		return projectData;
 		//console.log(filterOptionsData);
 	}
 
 	private filterData(data: any[], where: any): any[] {
-		if (Object.keys(where).length === 0) return data;
+		if (!where || Object.keys(where).length === 0) return data;
 		/*if (!where) return data;*/
 
 		if ("AND" in where) {
@@ -269,5 +288,57 @@ export class QueryService {
 		if (!result) {
 			throw new InsightError("Keys in COLUMNS must be in GROUP or APPLY when TRANSFORMATIONS is present");
 		}
+	}
+
+	private applyTransformations(transformations: any, data: any[]): any[] {
+		const groupData = new Map<string, any[]>();
+
+		for (const entry of data) {
+			const GKey = transformations.GROUP.map((key: string) => entry[key]).join("_");
+			if (!groupData.has(GKey)) {
+				groupData.set(GKey, []);
+			}
+			groupData.get(GKey)?.push(entry);
+		}
+
+		const transformedData: any[] = [];
+		for (const entries of groupData.values()) {
+			const NEntry: any = {};
+			for (const key of transformations.GROUP) {
+				NEntry[key] = entries[0][key] ?? null;
+			}
+			for (const applyRule of transformations.APPLY) {
+				const applyKey = Object.keys(applyRule)[0];
+				const applyToken = Object.keys(applyRule[applyKey])[0];
+				const targetKey = applyRule[applyKey][applyToken];
+
+				const values = entries.map(e => e[targetKey]).filter(v => typeof v === "number");
+				if (values.length === 0) {
+					NEntry[applyKey] = null;
+					continue;
+				}
+
+				try {
+					if (applyToken === "MAX") {
+						NEntry[applyKey] = values.length > 0 ? Math.max(...values) : null;
+					} else if (applyToken === "MIN") {
+						NEntry[applyKey] = values.length > 0 ? Math.min(...values) : null;
+					} else if (applyToken === "AVG") {
+						const avg = values.reduce((sum, v) => sum + v, 0) / values.length;
+						NEntry[applyKey] = parseFloat(avg.toFixed(2));
+					} else if (applyToken === "SUM") {
+						NEntry[applyKey] = parseFloat(values.reduce((sum, v) => sum + v, 0).toFixed(2));
+					} else if (applyToken === "COUNT") {
+						NEntry[applyKey] = new Set(values).size;
+					} else {
+						throw new InsightError("Invalid token");
+					}
+				} catch (err) {
+					throw new InsightError(`Error: ${err}`);
+				}
+			}
+			transformedData.push(NEntry);
+		}
+		return transformedData;
 	}
 }
