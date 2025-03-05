@@ -40,6 +40,7 @@ export default class InsightFacade implements IInsightFacade {
 
 	public async addDataset(id: string, content: string, kind: InsightDatasetKind): Promise<string[]> {
 		// if id is invalid, throw error
+
 		if (!id.match(/^[^_]+$/) || id.trim().length === 0) throw new InsightError(`Invalid id: ${id}`);
 		if (this.datasets.has(id)) throw new InsightError(`Duplicate id: ${id}`);
 		// if kind is invalid, throw error
@@ -70,9 +71,9 @@ export default class InsightFacade implements IInsightFacade {
 			this.datasets.set(id, { info: datasetInfo, data: extractedData });
 			// add dataset to disk
 			await this.sectionDatasetService.saveDatasetToDisk(id, { info: datasetInfo, data: extractedData });
-
 			return Array.from(this.datasets.keys());
 		} catch (err) {
+			// console.error(`Failed to parse dataset: ${err}`);
 			throw new InsightError(`Failed to parse dataset: ${err}`);
 		}
 	}
@@ -130,7 +131,12 @@ export default class InsightFacade implements IInsightFacade {
 	}
 
 	public async listDatasets(): Promise<InsightDataset[]> {
-		return Array.from(this.datasets.values()).map((database) => database.info);
+		//return Array.from(this.datasets.values()).map((database) => database.info);
+		return Array.from(this.datasets.values()).map((dataset) => ({
+			id: dataset.info.id,
+			kind: dataset.info.kind,
+			numRows: dataset.info.numRows,
+		}));
 	}
 
 	private async loadDatasets(): Promise<void> {
