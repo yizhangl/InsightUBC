@@ -701,6 +701,7 @@ describe("InsightFacade", function () {
 			// Will *fail* if there is a problem reading ANY dataset.
 			const loadDatasetPromises: Promise<string[]>[] = [
 				facade.addDataset("sections", sections, InsightDatasetKind.Sections),
+				facade.addDataset("rooms", campus, InsightDatasetKind.Rooms),
 			];
 
 			try {
@@ -811,5 +812,14 @@ describe("InsightFacade", function () {
 
 		// for dataset room
 		it("[valid/validRoom1.json] valid room test 1", checkQuery);
+		it("[valid/validRoom2.json] Full Room Dataset", checkQuery);
+		it("[valid/validRoom3.json] valid room 3", checkQuery);
+		it("[valid/validRoom4.json] valid room 4", checkQuery);
+
+		it("[invalid/room1.json] invalid key max in COLUMNS", checkQuery);
+		it("[invalid/room2.json] Keys in COLUMNS must be in GROUP or APPLY when TRANSFORMATIONS is present", checkQuery);
+		it("[invalid/room3.json] Invalid apply rule target key", checkQuery);
+		it("[invalid/room4.json] cannot query more than one dataset", checkQuery);
+		it("[invalid/room5.json] TRANSFORMATIONS missing GROUP", checkQuery);
 	});
 });
