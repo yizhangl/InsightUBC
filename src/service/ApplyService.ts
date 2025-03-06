@@ -1,9 +1,10 @@
 import { InsightError } from "../controller/IInsightFacade";
+import { KeyUtil } from "../util/KeyUtil";
 
 export class ApplyService {
 	public extractGroupData(entries: any[], groupKeys: string[]): any {
 		return groupKeys.reduce((acc, key) => {
-			const extractedKey = key.split("_")[1];
+			const extractedKey = KeyUtil.convertKey(key);
 			acc[key] = entries[0][extractedKey] ?? null;
 			return acc;
 		}, {} as any);
@@ -18,14 +19,14 @@ export class ApplyService {
 
 			const applyToken = Object.keys(applyRule[applyKey])[0];
 			const targetKey = applyRule[applyKey][applyToken];
-			const extractedKey = targetKey.split("_")[1];
+			const extractedKey = KeyUtil.convertKey(targetKey);
 
-			const values = entries.map((e) => e[extractedKey]).filter((v) => typeof v === "number");
+			const values = entries.map((e) => e[extractedKey]).filter((v) => typeof v === "number" || typeof v === "string");
 			NEntry[applyKey] = this.calculateAggregation(values, applyToken);
 		}
 	}
 
-	private calculateAggregation(values: number[], applyToken: string): number | null {
+	private calculateAggregation(values: any[], applyToken: string): number | null {
 		if (values.length === 0) return null;
 
 		switch (applyToken) {

@@ -8,7 +8,7 @@
 			],
 			"APPLY": [
 				{
-					"maxSeats": {
+					"maxAvg": {
 						"MAX": "sections_avg"
 					}
 				}
@@ -17,7 +17,7 @@
 		"OPTIONS": {
 			"COLUMNS": [
 				"sections_dept",
-				"maxSeats"
+				"maxAvg"
 			]
 		}
 	},
@@ -25,759 +25,759 @@
 	"expected": [
 		{
 			"sections_dept": "aanb",
-			"maxSeats": 94.44
+			"maxAvg": 94.44
 		},
 		{
 			"sections_dept": "adhe",
-			"maxSeats": 96.11
+			"maxAvg": 96.11
 		},
 		{
 			"sections_dept": "anat",
-			"maxSeats": 92
+			"maxAvg": 92
 		},
 		{
 			"sections_dept": "anth",
-			"maxSeats": 92.29
+			"maxAvg": 92.29
 		},
 		{
 			"sections_dept": "apbi",
-			"maxSeats": 91.86
+			"maxAvg": 91.86
 		},
 		{
 			"sections_dept": "appp",
-			"maxSeats": 85.16
+			"maxAvg": 85.16
 		},
 		{
 			"sections_dept": "apsc",
-			"maxSeats": 96
+			"maxAvg": 96
 		},
 		{
 			"sections_dept": "arbc",
-			"maxSeats": 83.13
+			"maxAvg": 83.13
 		},
 		{
 			"sections_dept": "arch",
-			"maxSeats": 90
+			"maxAvg": 90
 		},
 		{
 			"sections_dept": "arcl",
-			"maxSeats": 80.82
+			"maxAvg": 80.82
 		},
 		{
 			"sections_dept": "arst",
-			"maxSeats": 96.94
+			"maxAvg": 96.94
 		},
 		{
 			"sections_dept": "arth",
-			"maxSeats": 93
+			"maxAvg": 93
 		},
 		{
 			"sections_dept": "asia",
-			"maxSeats": 86.24
+			"maxAvg": 86.24
 		},
 		{
 			"sections_dept": "asic",
-			"maxSeats": 80.79
+			"maxAvg": 80.79
 		},
 		{
 			"sections_dept": "astr",
-			"maxSeats": 91.4
+			"maxAvg": 91.4
 		},
 		{
 			"sections_dept": "astu",
-			"maxSeats": 83.14
+			"maxAvg": 83.14
 		},
 		{
 			"sections_dept": "atsc",
-			"maxSeats": 92
+			"maxAvg": 92
 		},
 		{
 			"sections_dept": "audi",
-			"maxSeats": 96.9
+			"maxAvg": 96.9
 		},
 		{
 			"sections_dept": "ba",
-			"maxSeats": 87.24
+			"maxAvg": 87.24
 		},
 		{
 			"sections_dept": "baac",
-			"maxSeats": 86.81
+			"maxAvg": 86.81
 		},
 		{
 			"sections_dept": "babs",
-			"maxSeats": 91.38
+			"maxAvg": 91.38
 		},
 		{
 			"sections_dept": "baen",
-			"maxSeats": 87.13
+			"maxAvg": 87.13
 		},
 		{
 			"sections_dept": "bafi",
-			"maxSeats": 89.43
+			"maxAvg": 89.43
 		},
 		{
 			"sections_dept": "bahr",
-			"maxSeats": 86.7
+			"maxAvg": 86.7
 		},
 		{
 			"sections_dept": "bait",
-			"maxSeats": 86.83
+			"maxAvg": 86.83
 		},
 		{
 			"sections_dept": "bala",
-			"maxSeats": 83.2
+			"maxAvg": 83.2
 		},
 		{
 			"sections_dept": "bama",
-			"maxSeats": 87.7
+			"maxAvg": 87.7
 		},
 		{
 			"sections_dept": "bams",
-			"maxSeats": 91.47
+			"maxAvg": 91.47
 		},
 		{
 			"sections_dept": "bapa",
-			"maxSeats": 85.4
+			"maxAvg": 85.4
 		},
 		{
 			"sections_dept": "basc",
-			"maxSeats": 86.04
+			"maxAvg": 86.04
 		},
 		{
 			"sections_dept": "basm",
-			"maxSeats": 87.56
+			"maxAvg": 87.56
 		},
 		{
 			"sections_dept": "baul",
-			"maxSeats": 85.62
+			"maxAvg": 85.62
 		},
 		{
 			"sections_dept": "bioc",
-			"maxSeats": 90.57
+			"maxAvg": 90.57
 		},
 		{
 			"sections_dept": "biof",
-			"maxSeats": 93.45
+			"maxAvg": 93.45
 		},
 		{
 			"sections_dept": "biol",
-			"maxSeats": 94.33
+			"maxAvg": 94.33
 		},
 		{
 			"sections_dept": "bmeg",
-			"maxSeats": 95.15
+			"maxAvg": 95.15
 		},
 		{
 			"sections_dept": "bota",
-			"maxSeats": 92
+			"maxAvg": 92
 		},
 		{
 			"sections_dept": "busi",
-			"maxSeats": 88.88
+			"maxAvg": 88.88
 		},
 		{
 			"sections_dept": "caps",
-			"maxSeats": 89.8
+			"maxAvg": 89.8
 		},
 		{
 			"sections_dept": "ccst",
-			"maxSeats": 93.67
+			"maxAvg": 93.67
 		},
 		{
 			"sections_dept": "ceen",
-			"maxSeats": 94.27
+			"maxAvg": 94.27
 		},
 		{
 			"sections_dept": "cell",
-			"maxSeats": 94.4
+			"maxAvg": 94.4
 		},
 		{
 			"sections_dept": "cens",
-			"maxSeats": 87.87
+			"maxAvg": 87.87
 		},
 		{
 			"sections_dept": "chbe",
-			"maxSeats": 95.54
+			"maxAvg": 95.54
 		},
 		{
 			"sections_dept": "chem",
-			"maxSeats": 92.57
+			"maxAvg": 92.57
 		},
 		{
 			"sections_dept": "chil",
-			"maxSeats": 92
+			"maxAvg": 92
 		},
 		{
 			"sections_dept": "chin",
-			"maxSeats": 86.13
+			"maxAvg": 86.13
 		},
 		{
 			"sections_dept": "cics",
-			"maxSeats": 89.68
+			"maxAvg": 89.68
 		},
 		{
 			"sections_dept": "civl",
-			"maxSeats": 96.27
+			"maxAvg": 96.27
 		},
 		{
 			"sections_dept": "clch",
-			"maxSeats": 79.5
+			"maxAvg": 79.5
 		},
 		{
 			"sections_dept": "clst",
-			"maxSeats": 88.4
+			"maxAvg": 88.4
 		},
 		{
 			"sections_dept": "cnps",
-			"maxSeats": 99.19
+			"maxAvg": 99.19
 		},
 		{
 			"sections_dept": "cnrs",
-			"maxSeats": 89.13
+			"maxAvg": 89.13
 		},
 		{
 			"sections_dept": "cnto",
-			"maxSeats": 89.42
+			"maxAvg": 89.42
 		},
 		{
 			"sections_dept": "coec",
-			"maxSeats": 82.77
+			"maxAvg": 82.77
 		},
 		{
 			"sections_dept": "cogs",
-			"maxSeats": 89.33
+			"maxAvg": 89.33
 		},
 		{
 			"sections_dept": "cohr",
-			"maxSeats": 90.46
+			"maxAvg": 90.46
 		},
 		{
 			"sections_dept": "comm",
-			"maxSeats": 94.75
+			"maxAvg": 94.75
 		},
 		{
 			"sections_dept": "cons",
-			"maxSeats": 90.39
+			"maxAvg": 90.39
 		},
 		{
 			"sections_dept": "cpen",
-			"maxSeats": 86.9
+			"maxAvg": 86.9
 		},
 		{
 			"sections_dept": "cpsc",
-			"maxSeats": 95
+			"maxAvg": 95
 		},
 		{
 			"sections_dept": "crwr",
-			"maxSeats": 98
+			"maxAvg": 98
 		},
 		{
 			"sections_dept": "dani",
-			"maxSeats": 89.27
+			"maxAvg": 89.27
 		},
 		{
 			"sections_dept": "dent",
-			"maxSeats": 94.33
+			"maxAvg": 94.33
 		},
 		{
 			"sections_dept": "dhyg",
-			"maxSeats": 93.72
+			"maxAvg": 93.72
 		},
 		{
 			"sections_dept": "eced",
-			"maxSeats": 93.72
+			"maxAvg": 93.72
 		},
 		{
 			"sections_dept": "econ",
-			"maxSeats": 95
+			"maxAvg": 95
 		},
 		{
 			"sections_dept": "edcp",
-			"maxSeats": 95.58
+			"maxAvg": 95.58
 		},
 		{
 			"sections_dept": "edst",
-			"maxSeats": 96.46
+			"maxAvg": 96.46
 		},
 		{
 			"sections_dept": "educ",
-			"maxSeats": 97.5
+			"maxAvg": 97.5
 		},
 		{
 			"sections_dept": "eece",
-			"maxSeats": 98.75
+			"maxAvg": 98.75
 		},
 		{
 			"sections_dept": "elec",
-			"maxSeats": 93.93
+			"maxAvg": 93.93
 		},
 		{
 			"sections_dept": "ends",
-			"maxSeats": 87.17
+			"maxAvg": 87.17
 		},
 		{
 			"sections_dept": "engl",
-			"maxSeats": 89.68
+			"maxAvg": 89.68
 		},
 		{
 			"sections_dept": "enph",
-			"maxSeats": 85.69
+			"maxAvg": 85.69
 		},
 		{
 			"sections_dept": "envr",
-			"maxSeats": 89.17
+			"maxAvg": 89.17
 		},
 		{
 			"sections_dept": "eosc",
-			"maxSeats": 93.47
+			"maxAvg": 93.47
 		},
 		{
 			"sections_dept": "epse",
-			"maxSeats": 98.8
+			"maxAvg": 98.8
 		},
 		{
 			"sections_dept": "etec",
-			"maxSeats": 96.47
+			"maxAvg": 96.47
 		},
 		{
 			"sections_dept": "fhis",
-			"maxSeats": 79.89
+			"maxAvg": 79.89
 		},
 		{
 			"sections_dept": "fipr",
-			"maxSeats": 96.4
+			"maxAvg": 96.4
 		},
 		{
 			"sections_dept": "fish",
-			"maxSeats": 94
+			"maxAvg": 94
 		},
 		{
 			"sections_dept": "fist",
-			"maxSeats": 85.38
+			"maxAvg": 85.38
 		},
 		{
 			"sections_dept": "fmst",
-			"maxSeats": 86
+			"maxAvg": 86
 		},
 		{
 			"sections_dept": "fnel",
-			"maxSeats": 87.5
+			"maxAvg": 87.5
 		},
 		{
 			"sections_dept": "fnh",
-			"maxSeats": 93.05
+			"maxAvg": 93.05
 		},
 		{
 			"sections_dept": "fnis",
-			"maxSeats": 84.78
+			"maxAvg": 84.78
 		},
 		{
 			"sections_dept": "food",
-			"maxSeats": 90.68
+			"maxAvg": 90.68
 		},
 		{
 			"sections_dept": "fopr",
-			"maxSeats": 91
+			"maxAvg": 91
 		},
 		{
 			"sections_dept": "fre",
-			"maxSeats": 88.47
+			"maxAvg": 88.47
 		},
 		{
 			"sections_dept": "fren",
-			"maxSeats": 88.5
+			"maxAvg": 88.5
 		},
 		{
 			"sections_dept": "frst",
-			"maxSeats": 96.36
+			"maxAvg": 96.36
 		},
 		{
 			"sections_dept": "gbpr",
-			"maxSeats": 85
+			"maxAvg": 85
 		},
 		{
 			"sections_dept": "geob",
-			"maxSeats": 88.17
+			"maxAvg": 88.17
 		},
 		{
 			"sections_dept": "geog",
-			"maxSeats": 90
+			"maxAvg": 90
 		},
 		{
 			"sections_dept": "germ",
-			"maxSeats": 92.25
+			"maxAvg": 92.25
 		},
 		{
 			"sections_dept": "gpp",
-			"maxSeats": 93.04
+			"maxAvg": 93.04
 		},
 		{
 			"sections_dept": "grek",
-			"maxSeats": 84.43
+			"maxAvg": 84.43
 		},
 		{
 			"sections_dept": "grsj",
-			"maxSeats": 90
+			"maxAvg": 90
 		},
 		{
 			"sections_dept": "gsat",
-			"maxSeats": 90.29
+			"maxAvg": 90.29
 		},
 		{
 			"sections_dept": "hebr",
-			"maxSeats": 83.57
+			"maxAvg": 83.57
 		},
 		{
 			"sections_dept": "hgse",
-			"maxSeats": 95.29
+			"maxAvg": 95.29
 		},
 		{
 			"sections_dept": "hinu",
-			"maxSeats": 93.22
+			"maxAvg": 93.22
 		},
 		{
 			"sections_dept": "hist",
-			"maxSeats": 93
+			"maxAvg": 93
 		},
 		{
 			"sections_dept": "hunu",
-			"maxSeats": 91.33
+			"maxAvg": 91.33
 		},
 		{
 			"sections_dept": "iar",
-			"maxSeats": 87.5
+			"maxAvg": 87.5
 		},
 		{
 			"sections_dept": "igen",
-			"maxSeats": 89.06
+			"maxAvg": 89.06
 		},
 		{
 			"sections_dept": "info",
-			"maxSeats": 85.4
+			"maxAvg": 85.4
 		},
 		{
 			"sections_dept": "isci",
-			"maxSeats": 90.44
+			"maxAvg": 90.44
 		},
 		{
 			"sections_dept": "ital",
-			"maxSeats": 91.5
+			"maxAvg": 91.5
 		},
 		{
 			"sections_dept": "itst",
-			"maxSeats": 93
+			"maxAvg": 93
 		},
 		{
 			"sections_dept": "iwme",
-			"maxSeats": 84
+			"maxAvg": 84
 		},
 		{
 			"sections_dept": "japn",
-			"maxSeats": 86.95
+			"maxAvg": 86.95
 		},
 		{
 			"sections_dept": "jrnl",
-			"maxSeats": 89.93
+			"maxAvg": 89.93
 		},
 		{
 			"sections_dept": "kin",
-			"maxSeats": 96.06
+			"maxAvg": 96.06
 		},
 		{
 			"sections_dept": "korn",
-			"maxSeats": 84
+			"maxAvg": 84
 		},
 		{
 			"sections_dept": "lais",
-			"maxSeats": 86.71
+			"maxAvg": 86.71
 		},
 		{
 			"sections_dept": "larc",
-			"maxSeats": 92.8
+			"maxAvg": 92.8
 		},
 		{
 			"sections_dept": "laso",
-			"maxSeats": 78.72
+			"maxAvg": 78.72
 		},
 		{
 			"sections_dept": "last",
-			"maxSeats": 84.58
+			"maxAvg": 84.58
 		},
 		{
 			"sections_dept": "latn",
-			"maxSeats": 84.29
+			"maxAvg": 84.29
 		},
 		{
 			"sections_dept": "law",
-			"maxSeats": 86.6
+			"maxAvg": 86.6
 		},
 		{
 			"sections_dept": "lfs",
-			"maxSeats": 90.83
+			"maxAvg": 90.83
 		},
 		{
 			"sections_dept": "libe",
-			"maxSeats": 92.26
+			"maxAvg": 92.26
 		},
 		{
 			"sections_dept": "libr",
-			"maxSeats": 96.1
+			"maxAvg": 96.1
 		},
 		{
 			"sections_dept": "ling",
-			"maxSeats": 92.25
+			"maxAvg": 92.25
 		},
 		{
 			"sections_dept": "lled",
-			"maxSeats": 93.2
+			"maxAvg": 93.2
 		},
 		{
 			"sections_dept": "math",
-			"maxSeats": 99.78
+			"maxAvg": 99.78
 		},
 		{
 			"sections_dept": "mdvl",
-			"maxSeats": 77.39
+			"maxAvg": 77.39
 		},
 		{
 			"sections_dept": "mech",
-			"maxSeats": 93.5
+			"maxAvg": 93.5
 		},
 		{
 			"sections_dept": "medg",
-			"maxSeats": 94.7
+			"maxAvg": 94.7
 		},
 		{
 			"sections_dept": "medi",
-			"maxSeats": 93.5
+			"maxAvg": 93.5
 		},
 		{
 			"sections_dept": "micb",
-			"maxSeats": 94.17
+			"maxAvg": 94.17
 		},
 		{
 			"sections_dept": "midw",
-			"maxSeats": 96.5
+			"maxAvg": 96.5
 		},
 		{
 			"sections_dept": "mine",
-			"maxSeats": 96.59
+			"maxAvg": 96.59
 		},
 		{
 			"sections_dept": "mrne",
-			"maxSeats": 89.4
+			"maxAvg": 89.4
 		},
 		{
 			"sections_dept": "mtrl",
-			"maxSeats": 96.25
+			"maxAvg": 96.25
 		},
 		{
 			"sections_dept": "musc",
-			"maxSeats": 96.5
+			"maxAvg": 96.5
 		},
 		{
 			"sections_dept": "name",
-			"maxSeats": 91.57
+			"maxAvg": 91.57
 		},
 		{
 			"sections_dept": "nest",
-			"maxSeats": 87.5
+			"maxAvg": 87.5
 		},
 		{
 			"sections_dept": "nrsc",
-			"maxSeats": 90.67
+			"maxAvg": 90.67
 		},
 		{
 			"sections_dept": "nurs",
-			"maxSeats": 98.71
+			"maxAvg": 98.71
 		},
 		{
 			"sections_dept": "obst",
-			"maxSeats": 95
+			"maxAvg": 95
 		},
 		{
 			"sections_dept": "onco",
-			"maxSeats": 93.07
+			"maxAvg": 93.07
 		},
 		{
 			"sections_dept": "path",
-			"maxSeats": 93.5
+			"maxAvg": 93.5
 		},
 		{
 			"sections_dept": "pcth",
-			"maxSeats": 96
+			"maxAvg": 96
 		},
 		{
 			"sections_dept": "pers",
-			"maxSeats": 89.25
+			"maxAvg": 89.25
 		},
 		{
 			"sections_dept": "phar",
-			"maxSeats": 95.07
+			"maxAvg": 95.07
 		},
 		{
 			"sections_dept": "phil",
-			"maxSeats": 96
+			"maxAvg": 96
 		},
 		{
 			"sections_dept": "phrm",
-			"maxSeats": 94.23
+			"maxAvg": 94.23
 		},
 		{
 			"sections_dept": "phth",
-			"maxSeats": 95.37
+			"maxAvg": 95.37
 		},
 		{
 			"sections_dept": "phys",
-			"maxSeats": 95.43
+			"maxAvg": 95.43
 		},
 		{
 			"sections_dept": "plan",
-			"maxSeats": 96.47
+			"maxAvg": 96.47
 		},
 		{
 			"sections_dept": "poli",
-			"maxSeats": 86
+			"maxAvg": 86
 		},
 		{
 			"sections_dept": "pols",
-			"maxSeats": 88.3
+			"maxAvg": 88.3
 		},
 		{
 			"sections_dept": "port",
-			"maxSeats": 90
+			"maxAvg": 90
 		},
 		{
 			"sections_dept": "psyc",
-			"maxSeats": 97
+			"maxAvg": 97
 		},
 		{
 			"sections_dept": "punj",
-			"maxSeats": 89.08
+			"maxAvg": 89.08
 		},
 		{
 			"sections_dept": "relg",
-			"maxSeats": 84.6
+			"maxAvg": 84.6
 		},
 		{
 			"sections_dept": "rgla",
-			"maxSeats": 80.58
+			"maxAvg": 80.58
 		},
 		{
 			"sections_dept": "rhsc",
-			"maxSeats": 95
+			"maxAvg": 95
 		},
 		{
 			"sections_dept": "rmes",
-			"maxSeats": 89.25
+			"maxAvg": 89.25
 		},
 		{
 			"sections_dept": "rmst",
-			"maxSeats": 79
+			"maxAvg": 79
 		},
 		{
 			"sections_dept": "rsot",
-			"maxSeats": 91.7
+			"maxAvg": 91.7
 		},
 		{
 			"sections_dept": "russ",
-			"maxSeats": 92.3
+			"maxAvg": 92.3
 		},
 		{
 			"sections_dept": "sans",
-			"maxSeats": 92.5
+			"maxAvg": 92.5
 		},
 		{
 			"sections_dept": "scan",
-			"maxSeats": 86.35
+			"maxAvg": 86.35
 		},
 		{
 			"sections_dept": "scie",
-			"maxSeats": 86.81
+			"maxAvg": 86.81
 		},
 		{
 			"sections_dept": "soci",
-			"maxSeats": 88.71
+			"maxAvg": 88.71
 		},
 		{
 			"sections_dept": "soil",
-			"maxSeats": 91.43
+			"maxAvg": 91.43
 		},
 		{
 			"sections_dept": "sowk",
-			"maxSeats": 96.15
+			"maxAvg": 96.15
 		},
 		{
 			"sections_dept": "span",
-			"maxSeats": 93.25
+			"maxAvg": 93.25
 		},
 		{
 			"sections_dept": "spha",
-			"maxSeats": 89.76
+			"maxAvg": 89.76
 		},
 		{
 			"sections_dept": "spph",
-			"maxSeats": 98.98
+			"maxAvg": 98.98
 		},
 		{
 			"sections_dept": "stat",
-			"maxSeats": 94.7
+			"maxAvg": 94.7
 		},
 		{
 			"sections_dept": "sts",
-			"maxSeats": 90
+			"maxAvg": 90
 		},
 		{
 			"sections_dept": "surg",
-			"maxSeats": 94.25
+			"maxAvg": 94.25
 		},
 		{
 			"sections_dept": "swed",
-			"maxSeats": 84.92
+			"maxAvg": 84.92
 		},
 		{
 			"sections_dept": "test",
-			"maxSeats": 60
+			"maxAvg": 60
 		},
 		{
 			"sections_dept": "thtr",
-			"maxSeats": 95.2
+			"maxAvg": 95.2
 		},
 		{
 			"sections_dept": "udes",
-			"maxSeats": 89.5
+			"maxAvg": 89.5
 		},
 		{
 			"sections_dept": "ufor",
-			"maxSeats": 84.08
+			"maxAvg": 84.08
 		},
 		{
 			"sections_dept": "urst",
-			"maxSeats": 82.16
+			"maxAvg": 82.16
 		},
 		{
 			"sections_dept": "ursy",
-			"maxSeats": 82.83
+			"maxAvg": 82.83
 		},
 		{
 			"sections_dept": "vant",
-			"maxSeats": 76.03
+			"maxAvg": 76.03
 		},
 		{
 			"sections_dept": "visa",
-			"maxSeats": 89
+			"maxAvg": 89
 		},
 		{
 			"sections_dept": "wood",
-			"maxSeats": 89
+			"maxAvg": 89
 		},
 		{
 			"sections_dept": "wrds",
-			"maxSeats": 79.12
+			"maxAvg": 79.12
 		},
 		{
 			"sections_dept": "zool",
-			"maxSeats": 92.71
+			"maxAvg": 92.71
 		}
 	]
 }

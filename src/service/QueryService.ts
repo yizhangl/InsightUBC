@@ -2,7 +2,7 @@ import { InsightError, InsightResult, ResultTooLargeError } from "../controller/
 import { QueryFilterUtil } from "../util/QueryFilterUtil";
 import { KeyUtil } from "../util/KeyUtil";
 import InsightFacade from "../controller/InsightFacade";
-import { ApplyService } from "../service/ApplyService";
+import { ApplyService } from "./ApplyService";
 
 export class QueryService {
 	// validate query
@@ -142,14 +142,13 @@ export class QueryService {
 	public performQueryHelper(query: any, data: any): InsightResult[] {
 		//console.log("Original Data Size:", data.data.length);
 		//console.log("Original Data:", data.data);
-		const filterWhereData = this.filterData(data.data, query.WHERE);
 		//console.log("Filtered Data Size:", filterWhereData.length);
 		//console.log(filterWhereData.length);
 		//const filterOptionsData = this.getFilteredDataOptions(filterWhereData, query.OPTIONS);
 
-		let transformedData = filterWhereData;
+		let transformedData = this.filterData(data.data, query.WHERE);
 		//console.log(query);
-		let projectData: InsightResult[] = [];
+		let projectData: InsightResult[];
 		if (query.TRANSFORMATIONS) {
 			transformedData = this.applyTransformations(query.TRANSFORMATIONS, transformedData);
 			//console.log("Transformed Data:", transformedData);
@@ -352,7 +351,7 @@ export class QueryService {
 
 		for (const entry of data) {
 			const GKey = transformations.GROUP.map((key: string) => {
-				const extractedKey = key.split("_")[1];
+				const extractedKey = KeyUtil.convertKey(key);
 				return entry[extractedKey] ?? "";
 			}).join("_");
 
