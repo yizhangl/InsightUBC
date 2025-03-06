@@ -815,6 +815,10 @@ describe("InsightFacade", function () {
 		it("[valid/validRoom2.json] Full Room Dataset", checkQuery);
 		it("[valid/validRoom3.json] valid room 3", checkQuery);
 		it("[valid/validRoom4.json] valid room 4", checkQuery);
+		it("[valid/validRoom5.json] valid room 5", checkQuery);
+		it("[valid/validRoom6.json] valid room 6", checkQuery);
+		it("[valid/validRoom7.json] valid room 7", checkQuery);
+		it("[valid/validRoom8.json] valid room 8", checkQuery);
 
 		it("[invalid/room1.json] invalid key max in COLUMNS", checkQuery);
 		it("[invalid/room2.json] Keys in COLUMNS must be in GROUP or APPLY when TRANSFORMATIONS is present", checkQuery);
