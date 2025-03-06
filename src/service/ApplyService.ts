@@ -1,5 +1,6 @@
 import { InsightError } from "../controller/IInsightFacade";
 import { KeyUtil } from "../util/KeyUtil";
+import Decimal from "decimal.js";
 
 export class ApplyService {
 	public extractGroupData(entries: any[], groupKeys: string[]): any {
@@ -35,9 +36,14 @@ export class ApplyService {
 			case "MIN":
 				return Math.min(...values);
 			case "AVG":
-				return parseFloat((values.reduce((sum, v) => sum + v, 0) / values.length).toFixed(2));
+				const avg = values
+					.map((v) => new Decimal(v))
+					.reduce((s, v) => s.plus(v), new Decimal(0))
+					.dividedBy(values.length);
+				return Number(avg.toFixed(2));
 			case "SUM":
-				return parseFloat(values.reduce((sum, v) => sum + v, 0).toFixed(2));
+				const sum = values.map((v) => new Decimal(v)).reduce((s, v) => s.plus(v), new Decimal(0));
+				return parseFloat(sum.toFixed(2));
 			case "COUNT":
 				return new Set(values).size;
 			default:
