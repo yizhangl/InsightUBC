@@ -38,6 +38,7 @@ export class KeyUtil {
 	}
 
 	public static convertKey(key: string): string {
+		if (!key.includes("_")) return key;
 		const parts = key.split("_");
 		const keyName = parts[1];
 		const keyMap: Record<string, string> = {

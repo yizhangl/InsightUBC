@@ -145,14 +145,16 @@ export class QueryService {
 
 		let transformedData = filterWhereData;
 		console.log(query);
+		let projectData: InsightResult[] = [];
 		if (query.TRANSFORMATIONS) {
 			transformedData = this.applyTransformations(query.TRANSFORMATIONS, transformedData);
 			console.log("Transformed Data:", transformedData);
+			projectData = this.getFilteredDataOptionsTrans(transformedData, query.OPTIONS);
+		} else {
+			console.log(query.OPTIONS.COLUMNS);
+			projectData = this.getFilteredDataOptions(transformedData, query.OPTIONS);
+			console.log("Projected Data:", projectData);
 		}
-
-		console.log(query.OPTIONS.COLUMNS);
-		const projectData = this.getFilteredDataOptions(transformedData, query.OPTIONS);
-		console.log("Projected Data:", projectData);
 
 		/*if (query.OPTIONS.ORDER) {
 			this.applySorting(query.OPTIONS.ORDER, projectData);
@@ -222,6 +224,17 @@ export class QueryService {
 	private getFilteredDataOptions(data: any[], options: any): InsightResult[] {
 		const columns: string[] = options.COLUMNS;
 		const results = data.map((d) => Object.fromEntries(columns.map((col) => [col, d[KeyUtil.convertKey(col)]])));
+
+		if ("ORDER" in options) {
+			const order = options.ORDER;
+			return this.performSort(order, results);
+		}
+		return results;
+	}
+
+	private getFilteredDataOptionsTrans(data: any[], options: any): InsightResult[] {
+		const columns: string[] = options.COLUMNS;
+		const results = data.map((d) => Object.fromEntries(columns.map((col) => [col, d[col]])));
 
 		if ("ORDER" in options) {
 			const order = options.ORDER;
@@ -321,7 +334,6 @@ export class QueryService {
 	}
 
 	private validOptionsWithTrans(fullKeys: string[], options: any): void {
-		console.log("1");
 		const columns = options.COLUMNS;
 		const result = columns.every((key: string) => {
 			return fullKeys.includes(key);
@@ -335,25 +347,38 @@ export class QueryService {
 		const groupData = new Map<string, any[]>();
 
 		for (const entry of data) {
-			const GKey = transformations.GROUP.map((key: string) => entry[key]).join("_");
+			const GKey = transformations.GROUP.map((key: string) => {
+				const extractedKey = key.split("_")[1];
+				return entry[extractedKey] ?? "";
+			}).join("_");
+
+			console.log("GKey:", GKey);
 			if (!groupData.has(GKey)) {
 				groupData.set(GKey, []);
 			}
 			groupData.get(GKey)?.push(entry);
 		}
 
+		console.log("Group Data:", groupData);
+
+		return this.getApply(groupData, transformations);
+	}
+
+	private getApply(groupData: Map<string, any[]>, transformations: any) {
 		const transformedData: any[] = [];
 		for (const entries of groupData.values()) {
 			const NEntry: any = {};
 			for (const key of transformations.GROUP) {
-				NEntry[key] = entries[0][key] ?? null;
+				const extractedKey = key.split("_")[1];
+				NEntry[key] = entries[0][extractedKey] ?? null;
 			}
 			for (const applyRule of transformations.APPLY) {
 				const applyKey = Object.keys(applyRule)[0];
 				const applyToken = Object.keys(applyRule[applyKey])[0];
 				const targetKey = applyRule[applyKey][applyToken];
+				const extractedKey = targetKey.split("_")[1];
 
-				const values = entries.map((e) => e[targetKey]).filter((v) => typeof v === "number");
+				const values = entries.map((e) => e[extractedKey]).filter((v) => typeof v === "number");
 				if (values.length === 0) {
 					NEntry[applyKey] = null;
 					continue;
