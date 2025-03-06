@@ -819,6 +819,12 @@ describe("InsightFacade", function () {
 		it("[valid/validRoom6.json] valid room 6", checkQuery);
 		it("[valid/validRoom7.json] valid room 7", checkQuery);
 		it("[valid/validRoom8.json] valid room 8", checkQuery);
+		it("[valid/validRoom9.json] valid room 9", checkQuery);
+		it("[valid/validRoom10.json] valid room 10", checkQuery);
+		it("[valid/validRoom11.json] valid room 11", checkQuery);
+
+		it("[valid/validSectionWithTrans.json] valid sections with transformations", checkQuery);
+		it("[valid/validSectionWithTrans2.json] valid sections with transformations", checkQuery);
 
 		it("[invalid/room1.json] invalid key max in COLUMNS", checkQuery);
 		it("[invalid/room2.json] Keys in COLUMNS must be in GROUP or APPLY when TRANSFORMATIONS is present", checkQuery);
@@ -830,5 +836,7 @@ describe("InsightFacade", function () {
 		it("[invalid/room8.json] cannot query more than one dataset", checkQuery);
 		it("[invalid/room9.json] All order keys must be in columns", checkQuery);
 		it("[invalid/room10.json] Keys in COLUMNS must be in GROUP or APPLY when TRANSFORMATIONS is present", checkQuery);
+		it("[invalid/room11.json] The result is too big.", checkQuery);
+		it("[invalid/room12.json] multiple datasets", checkQuery);
 	});
 });
