@@ -132,7 +132,7 @@ export class QueryService {
 			const anykeys = order.keys;
 			if (!(Array.isArray(anykeys) && anykeys.length > 0)) throw new InsightError("anykeys is invalid");
 			const result = anykeys.every((key) => {
-				return columns.includes(key) || applyKeys.includes(key);
+				return columns.includes(key);
 			});
 			if (!result) throw new InsightError("OPTIONS is invalid9");
 		}

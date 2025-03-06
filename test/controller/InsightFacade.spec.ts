@@ -827,5 +827,8 @@ describe("InsightFacade", function () {
 		it("[invalid/room5.json] TRANSFORMATIONS missing GROUP", checkQuery);
 		it("[invalid/room6.json] Duplicate APPLY key", checkQuery);
 		it("[invalid/room7.json] Invalid key nonexist in COLUMNS", checkQuery);
+		it("[invalid/room8.json] cannot query more than one dataset", checkQuery);
+		it("[invalid/room9.json] All order keys must be in columns", checkQuery);
+		it("[invalid/room10.json] Keys in COLUMNS must be in GROUP or APPLY when TRANSFORMATIONS is present", checkQuery);
 	});
 });
