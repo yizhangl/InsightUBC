@@ -104,13 +104,19 @@ export class RoomDatasetService {
 				if (!classAttr) continue;
 
 				const className = classAttr.value;
+				//console.log("Class:", className);
 
 				if (className.includes("views-field-field-building-code")) {
+					//console.log("cell1", cell);
 					shortname = this.getTextContent(cell);
+					//console.log("Shortname:", shortname);
 				} else if (className.includes("views-field-title")) {
 					const link = cell.childNodes.find((child: any) => child.nodeName === "a");
+					//console.log("link", link);
 					if (link) {
-						fullname = link.attrs.find((attr: any) => attr.name === "title")?.value || "";
+						fullname = link.childNodes.find((child: any) => child.nodeName === "#text")?.value.trim() || "";
+						//fullname = (link.childNodes) || "";
+						//console.log("Fullname:", fullname);
 						path = link.attrs.find((attr: any) => attr.name === "href")?.value || "";
 					}
 				} else if (className.includes("views-field-field-building-address")) {

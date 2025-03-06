@@ -57,6 +57,10 @@ export default class InsightFacade implements IInsightFacade {
 				}
 			} else if (kind === InsightDatasetKind.Rooms) {
 				extractedData = await this.roomDatasetService.extractRooms(content);
+				if (!extractedData.every((section) => KeyUtil.isValidRoom(section))) {
+					throw new InsightError("Dataset contains invalid rooms");
+				}
+				//console.log("Extracted Data:", extractedData);
 				// if (!extractedData.every((room) => KeyUtil.isValidRoom(room))) {
 				// 	throw new InsightError("Dataset contains invalid rooms");
 				// }

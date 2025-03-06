@@ -73,6 +73,23 @@ export class KeyUtil {
 		return sectionRequiredFields.every((field) => field in section);
 	}
 
+	public static isValidRoom(room: any): boolean {
+		const roomRequiredFields = [
+			"fullname",
+			"shortname",
+			"number",
+			"name",
+			"address",
+			"lat",
+			"lon",
+			"seats",
+			"type",
+			"furniture",
+			"href",
+		];
+		return roomRequiredFields.every((field) => field in room);
+	}
+
 	public static getKey(query: any): string {
 		const keys1 = Object.keys(query);
 		if (keys1.length > 1) throw new InsightError("More than one key in the query");
