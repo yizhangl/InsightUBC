@@ -825,5 +825,7 @@ describe("InsightFacade", function () {
 		it("[invalid/room3.json] Invalid apply rule target key", checkQuery);
 		it("[invalid/room4.json] cannot query more than one dataset", checkQuery);
 		it("[invalid/room5.json] TRANSFORMATIONS missing GROUP", checkQuery);
+		it("[invalid/room6.json] Duplicate APPLY key", checkQuery);
+		it("[invalid/room7.json] Invalid key nonexist in COLUMNS", checkQuery);
 	});
 });

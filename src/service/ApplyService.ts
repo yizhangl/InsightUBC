@@ -1,4 +1,5 @@
 import { InsightError } from "../controller/IInsightFacade";
+
 export class ApplyService {
 	public extractGroupData(entries: any[], groupKeys: string[]): any {
 		return groupKeys.reduce((acc, key) => {
@@ -11,6 +12,10 @@ export class ApplyService {
 	public applyTransformationsRule(entries: any[], applyRules: any[], NEntry: any): void {
 		for (const applyRule of applyRules) {
 			const applyKey = Object.keys(applyRule)[0];
+			if (applyKey in NEntry) {
+				throw new InsightError(`Duplicate apply key detected: ${applyKey}`);
+			}
+
 			const applyToken = Object.keys(applyRule[applyKey])[0];
 			const targetKey = applyRule[applyKey][applyToken];
 			const extractedKey = targetKey.split("_")[1];
