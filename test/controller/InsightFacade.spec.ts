@@ -145,7 +145,7 @@ describe("InsightFacade", function () {
 		it("should reject invalid dataset content with null", async function () {
 			try {
 				await facade.addDataset("sections", null as any, InsightDatasetKind.Sections);
-				expect.fail("Should have thrown!");
+				expect.fail("Should have thrown Error!");
 			} catch (err) {
 				expect(err).to.be.instanceof(InsightError);
 			}
@@ -788,6 +788,8 @@ describe("InsightFacade", function () {
 		it("[wildcard/no.json] Without asterisks", checkQuery);
 		it("[wildcard/only.json] Only asterisks", checkQuery);
 		it("[wildcard/right.json] Right with asterisks", checkQuery);
+
+		it("[valid/complex5.json] Complex 5 ", checkQuery);
 		/*it(
 			"[valid/validAllColumns.json] SELECT * WHERE avg > 90 AND year == 2015 AND dept == '*dhe' ORDER BY avg",
 			checkQuery
@@ -822,6 +824,9 @@ describe("InsightFacade", function () {
 		it("[valid/validRoom9.json] valid room 9", checkQuery);
 		it("[valid/validRoom10.json] valid room 10", checkQuery);
 		it("[valid/validRoom11.json] valid room 11", checkQuery);
+		it("[valid/validRoom12.json] valid room 12", checkQuery);
+		it("[valid/validRoom13.json] valid room 13", checkQuery);
+		it("[valid/validSection1.json] Full Section Dataset", checkQuery);
 
 		it("[valid/validSectionWithTrans.json] valid sections with transformations", checkQuery);
 		it("[valid/validSectionWithTrans2.json] valid sections with transformations", checkQuery);

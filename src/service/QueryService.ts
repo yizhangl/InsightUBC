@@ -3,6 +3,11 @@ import { QueryFilterUtil } from "../util/QueryFilterUtil";
 import { KeyUtil } from "../util/KeyUtil";
 import InsightFacade from "../controller/InsightFacade";
 import { ApplyService } from "./ApplyService";
+import {
+	DataFilterUtil,
+	DataFilterUtilWithKeyConversion,
+	DataFilterUtilWithoutKeyConversion,
+} from "../util/DataFilterUtil";
 
 export class QueryService {
 	// validate query
@@ -69,7 +74,7 @@ export class QueryService {
 
 		if ("AND" in where || "OR" in where) {
 			if (!Array.isArray(where.AND || where.OR)) throw new InsightError("AND/OR is invalid");
-			if ((where.AND || where.OR).length < 2) throw new InsightError("Less than 2 queries in AND/OR");
+			if ((where.AND || where.OR).length < 1) throw new InsightError("Less than 2 queries in AND/OR");
 			(where.AND || where.OR).map((q: any) => this.validWhere(q, ids));
 		}
 
@@ -148,16 +153,26 @@ export class QueryService {
 
 		let transformedData = this.filterData(data.data, query.WHERE);
 		//console.log(query);
-		let projectData: InsightResult[];
+		// if (query.TRANSFORMATIONS) {
+		// 	transformedData = this.applyTransformations(query.TRANSFORMATIONS, transformedData);
+		// 	//console.log("Transformed Data:", transformedData);
+		// 	projectData = this.getFilteredDataOptionsTrans(transformedData, query.OPTIONS);
+		// } else {
+		// 	//console.log(query.OPTIONS.COLUMNS);
+		// 	projectData = this.getFilteredDataOptions(transformedData, query.OPTIONS);
+		// 	//console.log("Projected Data:", projectData);
+		// }
+
+		let dataFilter: DataFilterUtil;
+
 		if (query.TRANSFORMATIONS) {
 			transformedData = this.applyTransformations(query.TRANSFORMATIONS, transformedData);
-			//console.log("Transformed Data:", transformedData);
-			projectData = this.getFilteredDataOptionsTrans(transformedData, query.OPTIONS);
+			dataFilter = new DataFilterUtilWithoutKeyConversion();
 		} else {
-			//console.log(query.OPTIONS.COLUMNS);
-			projectData = this.getFilteredDataOptions(transformedData, query.OPTIONS);
-			//console.log("Projected Data:", projectData);
+			dataFilter = new DataFilterUtilWithKeyConversion();
 		}
+
+		const projectData = dataFilter.getFilteredDataOptions(transformedData, query.OPTIONS);
 
 		/*if (query.OPTIONS.ORDER) {
             this.applySorting(query.OPTIONS.ORDER, projectData);
@@ -222,67 +237,6 @@ export class QueryService {
 		}
 
 		throw new InsightError("Invalid filter in WHERE!");
-	}
-
-	private getFilteredDataOptions(data: any[], options: any): InsightResult[] {
-		const columns: string[] = options.COLUMNS;
-		const results = data.map((d) => Object.fromEntries(columns.map((col) => [col, d[KeyUtil.convertKey(col)]])));
-
-		if ("ORDER" in options) {
-			const order = options.ORDER;
-			return this.performSort(order, results);
-		}
-		return results;
-	}
-
-	private getFilteredDataOptionsTrans(data: any[], options: any): InsightResult[] {
-		const columns: string[] = options.COLUMNS;
-		const results = data.map((d) => Object.fromEntries(columns.map((col) => [col, d[col]])));
-
-		if ("ORDER" in options) {
-			const order = options.ORDER;
-			return this.performSort(order, results);
-		}
-		return results;
-	}
-
-	private performSort(order: any, data: any[]): any[] {
-		return data.sort((a: any, b: any) => {
-			const { dir, keys } = this.getDirAndKeys(order);
-
-			while (keys.length > 0) {
-				const key: string | undefined = keys.shift();
-				if (!key) {
-					return 0;
-				}
-
-				const valA = a[key];
-				const valB = b[key];
-				if (typeof valA !== "number") {
-					if (valA < valB || valB < valA) {
-						const isALessThanB = valA < valB ? -1 : 1;
-						return dir === "UP" ? isALessThanB : -1 * isALessThanB;
-					}
-				}
-				if (valA - valB !== 0) {
-					return dir === "UP" ? valA - valB : -1 * (valA - valB);
-				}
-			}
-			return 0;
-		});
-	}
-
-	private getDirAndKeys(order: any): { dir: string; keys: string[] } {
-		let dir = "UP";
-		let keys: string[] = [];
-
-		if (typeof order !== "string") {
-			dir = order.dir;
-			keys = keys.concat(order.keys);
-		} else {
-			keys.push(order);
-		}
-		return { dir, keys };
 	}
 
 	private validTrans(trans: any, ids: Set<string>, applyKeys: string[]): string[] {
@@ -378,82 +332,4 @@ export class QueryService {
 
 		return transformedData;
 	}
-
-	/*private extractGroupData(entries: any[], groupKeys: string[]): any {
-        return groupKeys.reduce((acc, key) => {
-            const extractedKey = key.split("_")[1];
-            acc[key] = entries[0][extractedKey] ?? null;
-            return acc;
-        }, {} as any);
-    }
-
-    private applyTransformationsRule(entries: any[], applyRules: any[], NEntry: any): void {
-        for (const applyRule of applyRules) {
-            const applyKey = Object.keys(applyRule)[0];
-            const applyToken = Object.keys(applyRule[applyKey])[0];
-            const targetKey = applyRule[applyKey][applyToken];
-            const extractedKey = targetKey.split("_")[1];
-
-            const values = entries.map(e => e[extractedKey]).filter(v => typeof v === "number");
-            NEntry[applyKey] = this.calculateAggregation(values, applyToken);
-        }
-    }
-
-    private calculateAggregation(values: number[], applyToken: string): number | null {
-        if (values.length === 0) return null;
-
-        switch (applyToken) {
-            case "MAX": return Math.max(...values);
-            case "MIN": return Math.min(...values);
-            case "AVG": return parseFloat((values.reduce((sum, v) => sum + v, 0) / values.length).toFixed(2));
-            case "SUM": return parseFloat(values.reduce((sum, v) => sum + v, 0).toFixed(2));
-            case "COUNT": return new Set(values).size;
-            default: throw new InsightError("Invalid token");
-        }
-    }
-
-
-    private getApply(groupData: Map<string, any[]>, transformations: any) {
-        const transformedData: any[] = [];
-        for (const entries of groupData.values()) {
-            const NEntry: any = {};
-            for (const key of transformations.GROUP) {
-                const extractedKey = key.split("_")[1];
-                NEntry[key] = entries[0][extractedKey] ?? null;
-            }
-            for (const applyRule of transformations.APPLY) {
-                const applyKey = Object.keys(applyRule)[0];
-                const applyToken = Object.keys(applyRule[applyKey])[0];
-                const targetKey = applyRule[applyKey][applyToken];
-                const extractedKey = targetKey.split("_")[1];
-
-                const values = entries.map((e) => e[extractedKey]).filter((v) => typeof v === "number");
-                if (values.length === 0) {
-                    NEntry[applyKey] = null;
-                    continue;
-                }
-
-                try {
-                    if (applyToken === "MAX") {
-                        NEntry[applyKey] = values.length > 0 ? Math.max(...values) : null;
-                    } else if (applyToken === "MIN") {
-                        NEntry[applyKey] = values.length > 0 ? Math.min(...values) : null;
-                    } else if (applyToken === "AVG") {
-                        const avg = values.reduce((sum, v) => sum + v, 0) / values.length;
-                        NEntry[applyKey] = parseFloat(avg.toFixed(2));
-                    } else if (applyToken === "SUM") {
-                        NEntry[applyKey] = parseFloat(values.reduce((sum, v) => sum + v, 0).toFixed(2));
-                    } else if (applyToken === "COUNT") {
-                        NEntry[applyKey] = new Set(values).size;
-                    } else {
-                        throw new InsightError("Invalid token");
-                    }
-                } catch (err) {
-                    throw new InsightError(`Error: ${err}`);
-                }
-            }
-            transformedData.push(NEntry);
-        }
-        return transformedData;
-    }*/
 }
