@@ -824,6 +824,9 @@ describe("InsightFacade", function () {
 		it("[valid/validRoom9.json] valid room 9", checkQuery);
 		it("[valid/validRoom10.json] valid room 10", checkQuery);
 		it("[valid/validRoom11.json] valid room 11", checkQuery);
+		it("[valid/validRoom12.json] valid room 12", checkQuery);
+		it("[valid/validRoom13.json] valid room 13", checkQuery);
+		it("[valid/validSection1.json] Full Section Dataset", checkQuery);
 
 		it("[valid/validSectionWithTrans.json] valid sections with transformations", checkQuery);
 		it("[valid/validSectionWithTrans2.json] valid sections with transformations", checkQuery);

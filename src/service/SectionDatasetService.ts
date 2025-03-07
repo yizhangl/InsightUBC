@@ -4,6 +4,7 @@ import { InsightDatabase } from "../controller/InsightFacade";
 import fs from "fs-extra";
 
 export class SectionDatasetService {
+	public static SECTION_OVERALL = 1900;
 	public async extractSections(content: string): Promise<any[]> {
 		const zipFile = await JSZip.loadAsync(content, { base64: true });
 		const txtFiles = Object.keys(zipFile.files);
@@ -20,8 +21,21 @@ export class SectionDatasetService {
 
 			try {
 				const jsonData = JSON.parse(fileContent);
+
 				if (jsonData.result && Array.isArray(jsonData.result)) {
-					return jsonData.result;
+					const sanitizedSections = jsonData.result.map((section:any) => ({
+						id: String(section.id),
+						Course: String(section.Course),
+						Title: String(section.Title),
+						Professor: String(section.Professor),
+						Subject: String(section.Subject),
+						Year: section.Section === "overall"? SectionDatasetService.SECTION_OVERALL: Number(section.Year),
+						Avg: Number(section.Avg),
+						Pass : Number(section.Pass),
+						Fail: Number(section.Fail),
+						Audit: Number(section.Audit)
+					}));
+					return sanitizedSections;
 				}
 			} catch (_err) {
 				return [];

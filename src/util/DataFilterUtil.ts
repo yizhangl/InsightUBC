@@ -15,6 +15,7 @@ export abstract class DataFilterUtil {
 		return results;
 	}
 
+	// TODO: Sort by multiple keys
 	private performSort(order: any, data: any[]): any[] {
 		return data.sort((a: any, b: any) => {
 			const { dir, keys } = this.getDirAndKeys(order);

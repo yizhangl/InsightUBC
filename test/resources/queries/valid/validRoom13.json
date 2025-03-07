@@ -1,0 +1,139 @@
+{
+	"title": "valid room 13",
+	"input": {
+		"WHERE": {
+			"GT": {
+				"rooms_seats": 200
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"rooms_shortname",
+				"maxSeats",
+				"uniqueFurniture"
+			],
+			"ORDER": {
+				"dir": "UP",
+				"keys": [
+					"maxSeats",
+					"rooms_shortname"
+				]
+			}
+		},
+		"TRANSFORMATIONS": {
+			"GROUP": [
+				"rooms_shortname"
+			],
+			"APPLY": [
+				{
+					"maxSeats": {
+						"MAX": "rooms_seats"
+					}
+				},
+				{
+					"uniqueFurniture": {
+						"COUNT": "rooms_furniture"
+					}
+				}
+			]
+		}
+	},
+	"errorExpected": false,
+	"expected": [
+		{
+			"rooms_shortname": "LSK",
+			"maxSeats": 205,
+			"uniqueFurniture": 1
+		},
+		{
+			"rooms_shortname": "MATH",
+			"maxSeats": 224,
+			"uniqueFurniture": 1
+		},
+		{
+			"rooms_shortname": "GEOG",
+			"maxSeats": 225,
+			"uniqueFurniture": 1
+		},
+		{
+			"rooms_shortname": "BIOL",
+			"maxSeats": 228,
+			"uniqueFurniture": 1
+		},
+		{
+			"rooms_shortname": "PHRM",
+			"maxSeats": 236,
+			"uniqueFurniture": 1
+		},
+		{
+			"rooms_shortname": "FSC",
+			"maxSeats": 250,
+			"uniqueFurniture": 1
+		},
+		{
+			"rooms_shortname": "HENN",
+			"maxSeats": 257,
+			"uniqueFurniture": 1
+		},
+		{
+			"rooms_shortname": "ANGU",
+			"maxSeats": 260,
+			"uniqueFurniture": 1
+		},
+		{
+			"rooms_shortname": "CHEM",
+			"maxSeats": 265,
+			"uniqueFurniture": 1
+		},
+		{
+			"rooms_shortname": "BUCH",
+			"maxSeats": 275,
+			"uniqueFurniture": 1
+		},
+		{
+			"rooms_shortname": "SCRF",
+			"maxSeats": 280,
+			"uniqueFurniture": 1
+		},
+		{
+			"rooms_shortname": "SRC",
+			"maxSeats": 299,
+			"uniqueFurniture": 1
+		},
+		{
+			"rooms_shortname": "WESB",
+			"maxSeats": 325,
+			"uniqueFurniture": 1
+		},
+		{
+			"rooms_shortname": "ESB",
+			"maxSeats": 350,
+			"uniqueFurniture": 1
+		},
+		{
+			"rooms_shortname": "LSC",
+			"maxSeats": 350,
+			"uniqueFurniture": 1
+		},
+		{
+			"rooms_shortname": "HEBB",
+			"maxSeats": 375,
+			"uniqueFurniture": 1
+		},
+		{
+			"rooms_shortname": "CIRS",
+			"maxSeats": 426,
+			"uniqueFurniture": 1
+		},
+		{
+			"rooms_shortname": "OSBO",
+			"maxSeats": 442,
+			"uniqueFurniture": 1
+		},
+		{
+			"rooms_shortname": "WOOD",
+			"maxSeats": 503,
+			"uniqueFurniture": 1
+		}
+	]
+}
