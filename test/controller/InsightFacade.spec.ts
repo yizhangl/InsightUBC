@@ -788,6 +788,8 @@ describe("InsightFacade", function () {
 		it("[wildcard/no.json] Without asterisks", checkQuery);
 		it("[wildcard/only.json] Only asterisks", checkQuery);
 		it("[wildcard/right.json] Right with asterisks", checkQuery);
+
+		it("[valid/complex5.json] Complex 5 ", checkQuery);
 		/*it(
 			"[valid/validAllColumns.json] SELECT * WHERE avg > 90 AND year == 2015 AND dept == '*dhe' ORDER BY avg",
 			checkQuery

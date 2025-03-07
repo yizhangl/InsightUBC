@@ -69,7 +69,7 @@ export class QueryService {
 
 		if ("AND" in where || "OR" in where) {
 			if (!Array.isArray(where.AND || where.OR)) throw new InsightError("AND/OR is invalid");
-			if ((where.AND || where.OR).length < 2) throw new InsightError("Less than 2 queries in AND/OR");
+			if ((where.AND || where.OR).length < 2) throw new InsightError("Less than 2 queries in AND/OR"); // TODO
 			(where.AND || where.OR).map((q: any) => this.validWhere(q, ids));
 		}
 
