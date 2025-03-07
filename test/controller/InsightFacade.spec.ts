@@ -145,7 +145,7 @@ describe("InsightFacade", function () {
 		it("should reject invalid dataset content with null", async function () {
 			try {
 				await facade.addDataset("sections", null as any, InsightDatasetKind.Sections);
-				expect.fail("Should have thrown!");
+				expect.fail("Should have thrown Error!");
 			} catch (err) {
 				expect(err).to.be.instanceof(InsightError);
 			}
