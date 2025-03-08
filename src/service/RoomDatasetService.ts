@@ -213,16 +213,14 @@ export class RoomDatasetService {
 		});
 
 		// TODO: maybe too strict
-		return roomData.roomNumber && roomData.seats >= 0 && roomData.type !== null && roomData.furniture
-			? {
-					...roomData,
-					fullname: building.fullname,
-					shortname: building.shortname,
-					number: roomData.roomNumber,
-					name: `${building.shortname}_${roomData.roomNumber}`,
-					address: building.address,
-				}
-			: null;
+		return {
+			...roomData,
+			fullname: building.fullname,
+			shortname: building.shortname,
+			number: roomData.roomNumber,
+			name: `${building.shortname}_${roomData.roomNumber}`,
+			address: building.address,
+		};
 	}
 
 	private getClassAttribute(cell: any): string | null {

@@ -2,6 +2,7 @@ import JSZip from "jszip";
 import { InsightError } from "../controller/IInsightFacade";
 import { InsightDatabase } from "../controller/InsightFacade";
 import fs from "fs-extra";
+import { KeyUtil } from "../util/KeyUtil";
 
 export class SectionDatasetService {
 	public static SECTION_OVERALL = 1900;
@@ -16,26 +17,26 @@ export class SectionDatasetService {
 			}
 			const fileContent = await zipFile.files[file].async("string");
 
-			if (!this.isJsonFormat(fileContent)) {
-				return [];
-			}
+			if (!this.isJsonFormat(fileContent)) return [];
 
 			try {
 				const jsonData = JSON.parse(fileContent);
 
 				if (jsonData.result && Array.isArray(jsonData.result)) {
-					return jsonData.result.map((section: any) => ({
-						id: String(section.id),
-						Course: String(section.Course),
-						Title: String(section.Title),
-						Professor: String(section.Professor),
-						Subject: String(section.Subject),
-						Year: section.Section === "overall" ? SectionDatasetService.SECTION_OVERALL : Number(section.Year),
-						Avg: Number(section.Avg),
-						Pass: Number(section.Pass),
-						Fail: Number(section.Fail),
-						Audit: Number(section.Audit),
-					}));
+					return jsonData.result
+						.filter((section: any) => KeyUtil.isValidSection(section))
+						.map((section: any) => ({
+							id: String(section.id),
+							Course: String(section.Course),
+							Title: String(section.Title),
+							Professor: String(section.Professor),
+							Subject: String(section.Subject),
+							Year: section.Section === "overall" ? SectionDatasetService.SECTION_OVERALL : Number(section.Year),
+							Avg: Number(section.Avg),
+							Pass: Number(section.Pass),
+							Fail: Number(section.Fail),
+							Audit: Number(section.Audit),
+						}));
 				}
 			} catch (_err) {
 				return [];
