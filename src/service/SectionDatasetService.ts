@@ -45,7 +45,7 @@ export class SectionDatasetService {
 
 		// Wait for all promises to resolve
 		const sections = await Promise.all(sectionPromises);
-		return sections.flat(); // flatten the array
+		return sections.flat();
 	}
 
 	public async saveDatasetToDisk(id: string, dataset: InsightDatabase): Promise<void> {

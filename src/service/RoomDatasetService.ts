@@ -21,7 +21,6 @@ export class RoomDatasetService {
 
 			// Step 1: Extract buildings from index.htm
 			const buildings = await this.extractBuildings(data);
-			// console.log(`Found ${buildings.length} buildings`);
 
 			if (buildings.length === 0) throw new InsightError("No valid buildings found in dataset");
 
@@ -29,7 +28,6 @@ export class RoomDatasetService {
 			const roomPromises = buildings.map(async (building) => this.extractRoomsFromBuilding(building, data));
 			const roomsArray = await Promise.all(roomPromises);
 
-			// console.log(`Extracted total ${roomsArray.flat().length} rooms`);
 			// Flatten the array of room lists
 			return roomsArray.flat();
 		} catch (err) {
@@ -104,19 +102,13 @@ export class RoomDatasetService {
 				if (!classAttr) continue;
 
 				const className = classAttr.value;
-				//console.log("Class:", className);
 
 				if (className.includes("views-field-field-building-code")) {
-					//console.log("cell1", cell);
 					shortname = this.getTextContent(cell);
-					//console.log("Shortname:", shortname);
 				} else if (className.includes("views-field-title")) {
 					const link = cell.childNodes.find((child: any) => child.nodeName === "a");
-					//console.log("link", link);
 					if (link) {
 						fullname = link.childNodes.find((child: any) => child.nodeName === "#text")?.value.trim() || "";
-						//fullname = (link.childNodes) || "";
-						//console.log("Fullname:", fullname);
 						path = link.attrs.find((attr: any) => attr.name === "href")?.value || "";
 					}
 				} else if (className.includes("views-field-field-building-address")) {
@@ -143,7 +135,6 @@ export class RoomDatasetService {
 
 		const buildingFile = zip.file(building.path.replace("./", ""));
 		if (!buildingFile) {
-			// console.log(`Missing building file: ${building.path}`);
 			return [];
 		}
 
@@ -152,15 +143,12 @@ export class RoomDatasetService {
 		const rows: any[] = [];
 
 		this.findRoomTable(buildingRoot, rows); // TODO: this is empty. debug it
-		// console.log(`Found ${rows.length} room rows for building ${building.shortname}`);
 
 		if (rows.length === 0) {
 			return [];
 		}
 
 		const geoLocation = await this.fetchGeolocation(building.address); // checked
-
-		// console.log(`Extracted ${extractedRooms.length} rooms from ${building.shortname}`);
 
 		return rows
 			.map((row) => this.extractRoomData(row, building))
@@ -175,7 +163,6 @@ export class RoomDatasetService {
 			if (child.nodeName === "table") {
 				const tbodyNode = child.childNodes.find((node: any) => node.nodeName === "tbody");
 				if (!tbodyNode) {
-					// console.log(`No <tbody> found in room table`);
 					continue;
 				}
 
@@ -246,20 +233,6 @@ export class RoomDatasetService {
 			})
 			.join(" ");
 	}
-
-	/*private extractRoomData(row: string, building: Building): any | null {
-		const rowNode = parse5.parseFragment(row);
-		const roomData: any = {};
-
-		if (!rowNode.childNodes) return null;
-
-		for (const cell of rowNode.childNodes) {
-			if (cell.nodeName === "td") continue;
-
-			const classNames =
-		}
-
-	}*/
 
 	/**
 	 * Fetches geolocation data for a building.
