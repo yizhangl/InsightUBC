@@ -52,9 +52,9 @@ export default class InsightFacade implements IInsightFacade {
 		try {
 			if (kind === InsightDatasetKind.Sections) {
 				extractedData = await this.sectionDatasetService.extractSections(content);
-				if (!extractedData.every((section) => KeyUtil.isValidSection(section))) {
+				/*if (!extractedData.every((section) => KeyUtil.isValidSection(section))) {
 					throw new InsightError("Dataset contains invalid sections");
-				}
+				}*/
 			} else if (kind === InsightDatasetKind.Rooms) {
 				extractedData = await this.roomDatasetService.extractRooms(content);
 				if (!extractedData.every((section) => KeyUtil.isValidRoom(section))) {
