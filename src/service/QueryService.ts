@@ -39,13 +39,11 @@ export class QueryService {
 
 		if (queryKeys.includes("TRANSFORMATIONS")) {
 			const fullKeys = this.validTrans(query.TRANSFORMATIONS, ids, applyKeys);
-			//console.log("Full keys:", fullKeys);
 			this.validOptionsWithTrans(fullKeys, query.OPTIONS);
 		}
 
 		this.validWhere(query.WHERE, ids);
 		this.validIds(ids);
-		//console.log("New apply keys:", applyKeys);
 		this.validOptions(query, ids, applyKeys);
 		this.validIds(ids);
 		return Array.from(ids.values())[0];
@@ -145,24 +143,7 @@ export class QueryService {
 
 	// perform query
 	public performQueryHelper(query: any, data: any): InsightResult[] {
-		//console.log("Original Data Size:", data.data.length);
-		//console.log("Original Data:", data.data);
-		//console.log("Filtered Data Size:", filterWhereData.length);
-		//console.log(filterWhereData.length);
-		//const filterOptionsData = this.getFilteredDataOptions(filterWhereData, query.OPTIONS);
-
 		let transformedData = this.filterData(data.data, query.WHERE);
-		//console.log(query);
-		// if (query.TRANSFORMATIONS) {
-		// 	transformedData = this.applyTransformations(query.TRANSFORMATIONS, transformedData);
-		// 	//console.log("Transformed Data:", transformedData);
-		// 	projectData = this.getFilteredDataOptionsTrans(transformedData, query.OPTIONS);
-		// } else {
-		// 	//console.log(query.OPTIONS.COLUMNS);
-		// 	projectData = this.getFilteredDataOptions(transformedData, query.OPTIONS);
-		// 	//console.log("Projected Data:", projectData);
-		// }
-
 		let dataFilter: DataFilterUtil;
 
 		if (query.TRANSFORMATIONS) {
@@ -174,23 +155,14 @@ export class QueryService {
 
 		const projectData = dataFilter.getFilteredDataOptions(transformedData, query.OPTIONS);
 
-		/*if (query.OPTIONS.ORDER) {
-            this.applySorting(query.OPTIONS.ORDER, projectData);
-        }*/
-
-		//console.log("Final Result Data:", projectData);
-
 		if (projectData.length > InsightFacade.RESULT_LIMIT) {
 			throw new ResultTooLargeError("Too many results");
 		}
-		//console.log(filterOptionsData.length);
 		return projectData;
-		//console.log(filterOptionsData);
 	}
 
 	private filterData(data: any[], where: any): any[] {
 		if (!where || Object.keys(where).length === 0) return data;
-		/*if (!where) return data;*/
 
 		if ("AND" in where) {
 			return QueryFilterUtil.intersect(where.AND.map((q: any) => this.filterData(data, q)));
@@ -209,9 +181,6 @@ export class QueryService {
 			if (typeof value !== "number") {
 				throw new InsightError("Comparison value must be a number");
 			}
-			/*return data.filter((item) =>
-                where.GT ? item[field] > value : where.LT ? item[field] < value : item[field] === value
-            );*/
 			if ("GT" in where) return data.filter((item) => item[field] > value);
 			if ("LT" in where) return data.filter((item) => item[field] < value);
 			if ("EQ" in where) return data.filter((item) => item[field] === value);
@@ -220,14 +189,11 @@ export class QueryService {
 		}
 
 		if ("IS" in where) {
-			// TODO: check later
 			const SCOMPARISON = where.IS;
 			const key = Object.keys(SCOMPARISON)[0];
 			const value = SCOMPARISON[key];
 			const regex = new RegExp(`^${value.replace(/\*/g, ".*")}$`, "i");
-			//const regex = new RegExp("^" + value.replace(/\*/g, ".*") + "$");
 
-			// if (!item.hasOwnProperty(key)) return false;
 			return data.filter((item) => regex.test(item[KeyUtil.convertKey(key)]));
 		}
 
@@ -247,7 +213,6 @@ export class QueryService {
 
 		this.validGroup(trans.GROUP, ids);
 		this.validApply(trans.APPLY, ids, applyKeys);
-		//console.log("Apply keys:", applyKeys);
 		return applyKeys.concat(trans.GROUP);
 	}
 
@@ -315,8 +280,6 @@ export class QueryService {
 			}
 			groupData.get(GKey)?.push(entry);
 		}
-
-		//console.log("Group Data:", groupData);
 
 		return this.getApply(groupData, transformations);
 	}
