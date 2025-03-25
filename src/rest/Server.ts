@@ -3,11 +3,14 @@ import { StatusCodes } from "http-status-codes";
 import { Log } from "@ubccpsc310/project-support";
 import * as http from "http";
 import cors from "cors";
+import { InsightDatasetKind, NotFoundError } from "../controller/IInsightFacade";
+import InsightFacade from "../controller/InsightFacade";
 
 export default class Server {
 	private readonly port: number;
 	private express: Application;
 	private server: http.Server | undefined;
+	private facade: InsightFacade = new InsightFacade();
 
 	constructor(port: number) {
 		Log.info(`Server::<init>( ${port} )`);
@@ -87,6 +90,17 @@ export default class Server {
 		// This is an example endpoint this you can invoke by accessing this URL in your browser:
 		// http://localhost:4321/echo/hello
 		this.express.get("/echo/:msg", Server.echo);
+		this.express.get("/", (req, res) => {
+			res.send("Welcome to the Insight API!");
+		});
+		this.express.put("/dataset/:id/:kind", this.handleAddDataset.bind(this));
+		this.express.delete("/dataset/:id", this.handleDeleteDataset.bind(this));
+		this.express.post("/query", this.handleQuery.bind(this));
+		this.express.get("/datasets", this.handleListDatasets.bind(this));
+
+		this.express.all("*", (req, res) => {
+			res.status(StatusCodes.BAD_REQUEST).json({ error: "Bad request" });
+		});
 
 		// TODO: your other endpoints should go here
 	}
@@ -109,6 +123,63 @@ export default class Server {
 			return `${msg}...${msg}`;
 		} else {
 			return "Message not provided";
+		}
+	}
+
+	private async handleAddDataset(req: Request, res: Response): Promise<void> {
+		try {
+			Log.info(`Server::handleAddDataset(..) - params: ${JSON.stringify(req.params)}`);
+			const id = req.params.id;
+			let kind: InsightDatasetKind;
+			if (req.params.kind.toLowerCase().trim() === "rooms") {
+				kind = InsightDatasetKind.Rooms;
+			} else if (req.params.kind.toLowerCase().trim() === "sections") {
+				kind = InsightDatasetKind.Sections;
+			} else {
+				res.status(StatusCodes.BAD_REQUEST).json({ error: `Invalid kind: ${req.params.kind}` });
+				return;
+			}
+			const content = req.body.toString("base64");
+			const response = await this.facade.addDataset(id, content, kind);
+			res.status(StatusCodes.OK).json({ result: response });
+		} catch (err) {
+			res.status(StatusCodes.BAD_REQUEST).json({ error: "Error adding dataset" + err });
+		}
+	}
+
+	private async handleDeleteDataset(req: Request, res: Response): Promise<void> {
+		try {
+			Log.info(`Server::handleDeleteDataset(..) - params: ${JSON.stringify(req.params)}`);
+			const id = req.params.id;
+			const response = await this.facade.removeDataset(id);
+			res.status(StatusCodes.OK).json({ result: response });
+		} catch (err) {
+			if (err instanceof NotFoundError) {
+				res.status(StatusCodes.NOT_FOUND).json({ error: "Dataset not found" });
+			} else {
+				res.status(StatusCodes.BAD_REQUEST).json({ error: err });
+			}
+		}
+	}
+
+	private async handleListDatasets(req: Request, res: Response): Promise<void> {
+		try {
+			Log.info(`Server::handleListDatasets(..) - params: ${JSON.stringify(req.params)}`);
+			const response = await this.facade.listDatasets();
+			res.status(StatusCodes.OK).json({ result: response });
+		} catch (err) {
+			res.status(StatusCodes.BAD_REQUEST).json({ error: err });
+		}
+	}
+
+	private async handleQuery(req: Request, res: Response): Promise<void> {
+		try {
+			Log.info(`Server::handleQuery(..) - params: ${JSON.stringify(req.params)}`);
+			const query = req.body;
+			const response = await this.facade.performQuery(query);
+			res.status(StatusCodes.OK).json({ result: response });
+		} catch (err) {
+			res.status(StatusCodes.BAD_REQUEST).json({ error: err });
 		}
 	}
 }
