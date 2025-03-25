@@ -3,7 +3,7 @@ import request from "supertest";
 import { StatusCodes } from "http-status-codes";
 import { Log } from "@ubccpsc310/project-support";
 import Server from "../../src/rest/Server";
-import * as fs from "fs-extra";
+import fs from "fs-extra";
 
 const port = 3000;
 const server = new Server(port);
@@ -44,20 +44,11 @@ describe("Facade C3", function () {
 		const SERVER_URL = "http://localhost:" + port;
 		const ENDPOINT_URL = "/dataset/sections/sections";
 		const ZIP_FILE_DATA = "test/resources/archives/pair.zip";
-		if (!fs.existsSync(ZIP_FILE_DATA)) {
-			Log.error(`ZIP file not found at path: ${ZIP_FILE_DATA}`);
-			expect.fail("ZIP file not found");
-		} else {
-			Log.info(`ZIP file found at path: ${ZIP_FILE_DATA}`);
-		}
-
 		try {
-			const res = await request(SERVER_URL)
-				.put(ENDPOINT_URL)
-				.send(ZIP_FILE_DATA)
-				.set("Content-Type", "application/zip");
+			const zipBuffer = await fs.readFile(ZIP_FILE_DATA);
+			const res = await request(SERVER_URL).put(ENDPOINT_URL).set("Content-Type", "application/zip").send(zipBuffer);
 			expect(res.status).to.be.equal(StatusCodes.OK);
-			expect(res.body.result).to.be.deep.equal(["sections"]);
+			expect(res.body).to.have.property("result").that.deep.equals(["sections"]);
 			Log.info(res.body);
 		} catch (err) {
 			Log.error(err);
