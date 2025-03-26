@@ -78,11 +78,21 @@ export default class Server {
 	// Registers middleware to parse request before passing them to request handlers
 	private registerMiddleware(): void {
 		// JSON parser must be place before raw parser because of wildcard matching done by raw parser below
-		this.express.use(express.json());
-		this.express.use(express.raw({ type: "application/*", limit: "10mb" }));
+		/*this.express.use(express.json());
+		//this.express.use(express.json({ limit: "10mb" }));
+		this.express.use(express.raw({ type: "application/*", limit: "50mb" }));
 
 		// enable cors in request headers to allow cross-origin HTTP requests
 		this.express.use(cors());
+		this.express.use(express.static("./frontend/build"));*/
+		this.express.use(express.json({ limit: "10mb" }));
+		this.express.use(express.raw({ type: "application/octet-stream", limit: "50mb" }));
+		this.express.use(cors({
+			origin: "http://localhost:3000",
+			methods: ["GET", "PUT", "POST", "DELETE"],
+			allowedHeaders: ["Content-Type"],
+		}));
+		this.express.use(express.static("./frontend/build"));
 	}
 
 	// Registers all request handlers to routes

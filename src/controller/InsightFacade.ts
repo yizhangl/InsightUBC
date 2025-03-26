@@ -65,7 +65,7 @@ export default class InsightFacade implements IInsightFacade {
 			}
 
 			if (extractedData.length === 0) {
-				throw new InsightError(`Invalid dataset: ${id}`);
+				throw new InsightError (`2Invalid dataset: ${id}`);
 			}
 
 			const datasetInfo: InsightDataset = { id, kind, numRows: extractedData.length };
