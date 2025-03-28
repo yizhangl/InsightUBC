@@ -61,4 +61,29 @@ export class QueryFilterUtil {
 			ids.add(keys[0].split("_")[0]);
 		}
 	}
+
+	public static filterIS(key: string, value: string, data: any[]): any[] {
+		const field = KeyUtil.convertKey(key);
+		if (value.startsWith("*") && value.endsWith("*")) {
+			return data.filter((d) => {
+				const s: string = d[field];
+				return s.includes(value.replaceAll("*", ""));
+			});
+		} else if (value.startsWith("*")) {
+			return data.filter((d) => {
+				const s: string = d[field];
+				return s.endsWith(value.replace("*", ""));
+			});
+		} else if (value.endsWith("*")) {
+			return data.filter((d) => {
+				const s: string = d[field];
+				return s.startsWith(value.replace("*", ""));
+			});
+		} else {
+			return data.filter((d) => {
+				const s: string = d[field];
+				return s === value;
+			});
+		}
+	}
 }

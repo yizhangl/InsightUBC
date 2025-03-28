@@ -195,9 +195,8 @@ export class QueryService {
 			const SCOMPARISON = where.IS;
 			const key = Object.keys(SCOMPARISON)[0];
 			const value = SCOMPARISON[key];
-			const regex = new RegExp(`^${value.replace(/\*/g, ".*")}$`, "i");
 
-			return data.filter((item) => regex.test(item[KeyUtil.convertKey(key)]));
+			return QueryFilterUtil.filterIS(key, value, data);
 		}
 
 		if ("NOT" in where) {
