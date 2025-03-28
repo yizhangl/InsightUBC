@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import "./App.css";
 import { InsightDataset } from "../../src/controller/IInsightFacade";
 import { Heading, Container, Grid, GridItem, Text, Flex } from "@chakra-ui/react";
-import Insight from "./components/Insight";
+import Query from "./components/Query";
 import AddDatasetForm from "./components/AddDatasetForm";
 import ListDatasetTable from "./components/ListDatasetTable";
 
@@ -38,10 +38,13 @@ function App() {
 			})
 			.then((data) => {
 				if (data.error) alert(data.error);
-				else alert("Dataset added successfully!");
+				alert("Dataset added successfully!");
 			})
 			.then(() => {
 				setUpdateListener(!updateListener);
+			})
+			.catch((error: any) => {
+				alert("Failed to add dataset: " + error);
 			});
 
 		setId("");
@@ -80,11 +83,11 @@ function App() {
 					<ListDatasetTable datasets={datasets} setSelectedDataset={setSelectedDataset} handleRemove={handleRemove} />
 				</GridItem>
 
-				{/* Insights Section */}
+				{/* Section Insights  */}
 				<GridItem rowSpan={2} border="1px" padding="15px" borderRadius="15px">
-					<Heading size="lg">Insights</Heading>
+					<Heading size="lg">Section Insights </Heading>
 					{selectedDataset ? (
-						<Insight datasetId={selectedDataset} />
+						<Query datasetId={selectedDataset} />
 					) : (
 						<Flex height="100%" minHeight="500px" justifyContent="center" alignItems="center">
 							<Text>Select a dataset to get started</Text>

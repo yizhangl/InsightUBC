@@ -8,15 +8,10 @@ function AvgOverYears({ datasetId, department, course }: { datasetId: string; de
 	const SERVER_HOST = "http://localhost:4321";
 	const [years, setYears] = useState<Array<string>>([]);
 	const [averages, setAverages] = useState<Array<number>>([]);
-	// https://stackoverflow.com/questions/46240647/how-to-force-a-functional-react-component-to-render/53837442#53837442
 	const [, forceUpdate] = useReducer((x) => x + 1, 0);
 
-	// https://iq.js.org/questions/react/how-to-re-render-the-view-when-the-browser-is-resized
 	useEffect(() => {
-		// Attach the event listener to the window object
 		window.addEventListener("resize", forceUpdate);
-
-		// Remove the event listener when the component unmounts
 		return () => {
 			window.removeEventListener("resize", forceUpdate);
 		};
@@ -75,6 +70,7 @@ function AvgOverYears({ datasetId, department, course }: { datasetId: string; de
 			});
 	}, [datasetId, department, setYears, setAverages, course]);
 
+	/// https://www.chartjs.org/docs/latest/
 	const options = {
 		indexAxis: "x" as const,
 		barThickness: 30,
@@ -110,7 +106,10 @@ function AvgOverYears({ datasetId, department, course }: { datasetId: string; de
 			{
 				label: "Overall Average",
 				data: averages,
-				borderColor: "rgba(75,192,192,1)",
+				backgroundColor: "rgba(255, 99, 132, 0.2)",
+				borderColor: "rgb(255, 99, 132)",
+				xAxisID: "Year",
+				yAxisID: "Overall Average",
 			},
 		],
 	};

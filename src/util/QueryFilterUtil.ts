@@ -45,13 +45,18 @@ export class QueryFilterUtil {
 
 	public static validMComparator(where: any, ids: Set<string>): void {
 		if ("LT" in where || "GT" in where || "EQ" in where) {
-			const MCOMPARATOR = where.LT || where.GT || where.EQ;
-			if (MCOMPARATOR === null) throw new InsightError("MComparison is invalid");
+			let MCOMPARATOR: any;
+
+			if ("LT" in where)  MCOMPARATOR= where.LT;
+			if ("GT" in where)  MCOMPARATOR = where.GT;
+			if ("EQ" in where)  MCOMPARATOR = where.EQ;
+
+			if (MCOMPARATOR === null || undefined) throw new InsightError("MComparison is invalid");
 
 			const keys = Object.keys(MCOMPARATOR);
 			if (keys.length !== 1) throw new InsightError("More than one key in MComparison");
 			if (!KeyUtil.isMKey(keys[0], ids)) throw new InsightError("Invalid MComparison key: ${keys[0]}");
-			if (typeof MCOMPARATOR[keys[0]] !== "number") throw new InsightError("MComparison value is invalid");
+			if (typeof MCOMPARATOR[keys[0]] !== 'number') throw new InsightError("MComparison value is invalid");
 
 			ids.add(keys[0].split("_")[0]);
 		}

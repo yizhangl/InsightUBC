@@ -143,7 +143,9 @@ export default class Server {
 			const response = await this.facade.addDataset(id, content, kind);
 			res.status(StatusCodes.OK).json({ result: response });
 		} catch (err) {
-			res.status(StatusCodes.BAD_REQUEST).json({ error: "Error adding dataset" + err });
+			res.status(StatusCodes.BAD_REQUEST).json({ error: " " + err });
+			//res.status(StatusCodes.BAD_REQUEST).json({ error: err });
+			//window.alert("Error adding dataset: " + err);
 		}
 	}
 

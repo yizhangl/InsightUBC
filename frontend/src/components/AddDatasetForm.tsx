@@ -12,9 +12,12 @@ function AddDatasetForm(props: {
 	handleAdd: (e: React.FormEvent<HTMLFormElement>) => Promise<void> | void;
 }) {
 	const [idError, setIdError] = useState(false);
+	const [fileError, setfileError] = useState(false);
 	const [isSubmitting, setIsSubmitting] = useState(false);
+	const [fileSelected, setfileSelected] = useState<File | undefined>(undefined);
 
 	const validateId = (value: string) => /^[^_]+$/.test(value);
+
 
 	const handleIdChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const value = e.target.value;
@@ -22,9 +25,31 @@ function AddDatasetForm(props: {
 		setIdError(!validateId(value));
 	};
 
+	const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+		const file = e.target.files?.[0];
+		props.setFile(file);
+		setfileSelected(file);
+		setfileError(!file);
+	};
+
 	const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
-		if (idError) return;
+
+		let error = false;
+
+		if (!validateId(props.id)) {
+			setIdError(true);
+			error = true;
+			setTimeout(() => setIdError(false), 500);
+		}
+		if (!fileSelected) {
+			setfileError(true);
+			error = true;
+			setTimeout(() => setfileError(false), 500);
+		}
+
+		if (error) return;
+
 		setIsSubmitting(true);
 		try {
 			await props.handleAdd(e);
@@ -43,7 +68,7 @@ function AddDatasetForm(props: {
 			<Stack>
 				<Heading size="lg">Add Dataset</Heading>
 
-				<FormControl isInvalid={idError} isRequired>
+				<FormControl isInvalid={idError} isRequired className={idError? "shake" : ""}>
 					<FormLabel>ID</FormLabel>
 					<Input
 						type="text"
@@ -65,9 +90,10 @@ function AddDatasetForm(props: {
 					/>
 				</FormControl>
 
-				<FormControl isRequired>
-					<FormLabel>File (.zip)</FormLabel>
-					<Input type="file" accept=".zip" onChange={(e) => props.setFile(e.target.files?.[0])} />
+				<FormControl isRequired className={fileError ? "shake" : ""}>
+					<FormLabel> File (.zip)</FormLabel>
+					<Input type="file" accept=".zip" onChange={handleFileChange} />
+					{fileError && <FormErrorMessage> Please select a zip file. </FormErrorMessage>}
 				</FormControl>
 
 				<Button type="submit" colorScheme="blue" loading={isSubmitting}>

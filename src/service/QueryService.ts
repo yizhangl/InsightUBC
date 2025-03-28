@@ -105,6 +105,9 @@ export class QueryService {
 	}
 
 	private validateColumns(columns: string[], ids: Set<string>, applyKeys: string[]): void {
+		if (!Array.isArray(columns)) {
+			throw new InsightError("COLUMNS must be a non-empty array");
+		}
 		const result = columns
 			.map((key) => {
 				if (typeof key !== "string") return false;
@@ -217,14 +220,16 @@ export class QueryService {
 	}
 
 	private validGroup(group: string[], ids: Set<string>): void {
+		//console.log(group);
+		if (!Array.isArray(group)) {
+			throw new InsightError("GROUP must be a non-empty array");
+		}
 		const result = group
 			.map((key) => {
 				if (typeof key !== "string") return false;
 				return KeyUtil.isKey(key, ids);
 			})
-			.every((k) => {
-				return k;
-			});
+			.every((k) => k);
 
 		if (!result) {
 			throw new InsightError("Group key is invalid");
@@ -232,6 +237,9 @@ export class QueryService {
 	}
 
 	private validApply(applyRules: any[], ids: Set<string>, applyKeys: string[]): void {
+		if (!Array.isArray(applyRules)) {
+			throw new InsightError("APPLY must be a non-empty array");
+		}
 		applyRules.forEach((applyRule) => {
 			if (typeof applyRule !== "object") throw new InsightError("Apply rule is invalid");
 

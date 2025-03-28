@@ -5,18 +5,13 @@ import { Chart, registerables } from "chart.js";
 Chart.register(...registerables);
 const SERVER_HOST = "http://localhost:4321";
 
-function TopCourse({ datasetId, department }: { datasetId: string; department: string }) {
+function TopCourseByPassing({ datasetId, department }: { datasetId: string; department: string }) {
 	const [courses, setCourses] = useState<Array<string>>([]);
-	const [averages, setAverages] = useState<Array<number>>([]);
-	// https://stackoverflow.com/questions/46240647/how-to-force-a-functional-react-component-to-render/53837442#53837442
+	const [passings, setPassings] = useState<Array<number>>([]);
 	const [, forceUpdate] = useReducer((x) => x + 1, 0);
 
-	// https://iq.js.org/questions/react/how-to-re-render-the-view-when-the-browser-is-resized
 	useEffect(() => {
-		// Attach the event listener to the window object
 		window.addEventListener("resize", forceUpdate);
-
-		// Remove the event listener when the component unmounts
 		return () => {
 			window.removeEventListener("resize", forceUpdate);
 		};
@@ -30,18 +25,18 @@ function TopCourse({ datasetId, department }: { datasetId: string; department: s
 				},
 			},
 			OPTIONS: {
-				COLUMNS: [`${datasetId}_id`, "overallAvg"],
+				COLUMNS: [`${datasetId}_id`, "overallPass"],
 				ORDER: {
 					dir: "DOWN",
-					keys: ["overallAvg", `${datasetId}_id`],
+					keys: ["overallPass", `${datasetId}_id`],
 				},
 			},
 			TRANSFORMATIONS: {
 				GROUP: [`${datasetId}_id`],
 				APPLY: [
 					{
-						overallAvg: {
-							AVG: `${datasetId}_avg`,
+						overallPass: {
+							AVG: `${datasetId}_pass`,
 						},
 					},
 				],
@@ -61,10 +56,11 @@ function TopCourse({ datasetId, department }: { datasetId: string; department: s
 			})
 			.then((data) => {
 				setCourses(data.result.map((row: { [key: string]: string }) => row[`${datasetId}_id`]));
-				setAverages(data.result.map((row: { [key: string]: number }) => row["overallAvg"]));
+				setPassings(data.result.map((row: { [key: string]: number }) => row["overallPass"]));
 			});
-	}, [datasetId, department, setCourses, setAverages]);
+	}, [datasetId, department, setCourses, setPassings]);
 
+	/// https://www.chartjs.org/docs/latest/
 	const options = {
 		indexAxis: "y" as const,
 		barThickness: 30,
@@ -92,9 +88,12 @@ function TopCourse({ datasetId, department }: { datasetId: string; department: s
 		labels: courses,
 		datasets: [
 			{
-				label: "Overall Average",
-				data: averages,
-				backgroundColor: "rgba(75,192,192,1)",
+				label: "Overall Passing Average Number",
+				data: passings,
+				backgroundColor: "rgba(255, 99, 132, 0.2)",
+				borderColor: "rgb(255, 99, 132)",
+				xAxisID: "Average Passing Number",
+				yAxisID: "Course Number",
 			},
 		],
 	};
@@ -102,5 +101,5 @@ function TopCourse({ datasetId, department }: { datasetId: string; department: s
 	return <Bar options={options} data={data} key={Date.now()} onResize={forceUpdate} />;
 }
 
-const Memoized = memo(TopCourse);
+const Memoized = memo(TopCourseByPassing);
 export default Memoized;

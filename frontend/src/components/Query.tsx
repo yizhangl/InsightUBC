@@ -2,39 +2,40 @@ import { Stack } from "@chakra-ui/react";
 import { useState, useEffect } from "react";
 import Select from "react-select";
 import AvgOverYears from "./AvgOverYears";
-import TopCourse from "./TopCourse";
-import TopProf from "./TopProf";
+import TopCourseByPassing from "./TopCourseByPassing";
+import TopProf from "./TopProfByPassing";
 
 const SERVER_HOST = "http://localhost:4321";
 
-function Insight({ datasetId }: { datasetId: string }) {
-	const [selectedInsight, setSelectedInsight] = useState({
+function Query({ datasetId }: { datasetId: string }) {
+	const [selectedQuery, setSelectedQuery] = useState({
 		value: "top-course",
-		label: "Top courses for a department by average",
+		label: "Highest Average Pass Rates by Department Courses",
 	});
-	const [selectedDepartment, setSelectedDepartment] = useState<{ value: string; label: string } | null>(null);
-	const [selectedCourse, setSelectedCourse] = useState<{ value: string; label: string } | null>(null);
 
-	const insightOptions = [
-		{ value: "top-course", label: "Top courses for a department by average" },
-		{ value: "top-prof", label: "Top Professors for a course by average" },
+	const QueryOptions = [
+		{ value: "top-course", label: "Highest Average Pass Rates by Department Courses" },
+		{ value: "top-prof", label: "Highest Professor by Passing Number" },
 		{ value: "grade-dist", label: "Average of a course over the years" },
 	];
 
-	// https://www.npmjs.com/package/react-native-dropdown-select-list
+	const [selectedDepartment, setSelectedDepartment] = useState<{ value: string; label: string } | null>(null);
+	const [selectedCourse, setSelectedCourse] = useState<{ value: string; label: string } | null>(null);
+
+/// https://react-select.com/home
 	return (
 		<Stack marginTop="10px">
-			<Select options={insightOptions} value={selectedInsight} onChange={(option) => setSelectedInsight(option!)} />
-			{selectedInsight.value === "top-course" ? (
+			<Select options={QueryOptions} value={selectedQuery} onChange={(option) => setSelectedQuery(option!)} />
+			{selectedQuery.value === "top-course" ? (
 				<>
 					<DepartmentSelector
 						datasetId={datasetId}
 						selectedDepartment={selectedDepartment}
 						setSelectedDepartment={setSelectedDepartment}
 					/>
-					<TopCourse datasetId={datasetId} department={selectedDepartment?.value || ""} />
+					<TopCourseByPassing datasetId={datasetId} department={selectedDepartment?.value || ""} />
 				</>
-			) : selectedInsight.value === "top-prof" ? (
+			) : selectedQuery.value === "top-prof" ? (
 				<>
 					<DepartmentSelector
 						datasetId={datasetId}
@@ -53,7 +54,7 @@ function Insight({ datasetId }: { datasetId: string }) {
 						course={selectedCourse?.value || ""}
 					/>
 				</>
-			) : selectedInsight.value === "grade-dist" ? (
+			) : selectedQuery.value === "grade-dist" ? (
 				<>
 					<DepartmentSelector
 						datasetId={datasetId}
@@ -77,7 +78,7 @@ function Insight({ datasetId }: { datasetId: string }) {
 	);
 }
 
-export default Insight;
+export default Query;
 
 function DepartmentSelector({
 	datasetId,
