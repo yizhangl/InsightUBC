@@ -39,6 +39,7 @@ export default class InsightFacade implements IInsightFacade {
 	}
 
 	public async addDataset(id: string, content: string, kind: InsightDatasetKind): Promise<string[]> {
+		//Log.info(id, content, kind);
 		// if id is invalid, throw error
 
 		if (!id.match(/^[^_]+$/) || id.trim().length === 0) throw new InsightError(`Invalid id: ${id}`);
@@ -73,7 +74,7 @@ export default class InsightFacade implements IInsightFacade {
 			await this.sectionDatasetService.saveDatasetToDisk(id, { info: datasetInfo, data: extractedData });
 			return Array.from(this.datasets.keys());
 		} catch (err) {
-			throw new InsightError(`Failed to parse dataset: ${err}`);
+			throw new InsightError(`${err}`);
 		}
 	}
 
