@@ -142,8 +142,9 @@ export default class Server {
 			const content = req.body.toString("base64");
 			const response = await this.facade.addDataset(id, content, kind);
 			res.status(StatusCodes.OK).json({ result: response });
-		} catch (err) {
-			res.status(StatusCodes.BAD_REQUEST).json({ error: " " + err });
+		} catch (err: any) {
+			res.status(StatusCodes.BAD_REQUEST).json({ error: err.message });
+			//res.status(StatusCodes.BAD_REQUEST).json({ error: " " + err });
 			//res.status(StatusCodes.BAD_REQUEST).json({ error: err });
 			//window.alert("Error adding dataset: " + err);
 		}
@@ -155,11 +156,11 @@ export default class Server {
 			const id = req.params.id;
 			const response = await this.facade.removeDataset(id);
 			res.status(StatusCodes.OK).json({ result: response });
-		} catch (err) {
+		} catch (err: any) {
 			if (err instanceof NotFoundError) {
-				res.status(StatusCodes.NOT_FOUND).json({ error: "Dataset not found" });
+				res.status(StatusCodes.NOT_FOUND).json({ error: err.message });
 			} else {
-				res.status(StatusCodes.BAD_REQUEST).json({ error: err });
+				res.status(StatusCodes.BAD_REQUEST).json({ error: err.message });
 			}
 		}
 	}
@@ -169,8 +170,8 @@ export default class Server {
 			Log.info(`Server::handleListDatasets(..) - params: ${JSON.stringify(req.params)}`);
 			const response = await this.facade.listDatasets();
 			res.status(StatusCodes.OK).json({ result: response });
-		} catch (err) {
-			res.status(StatusCodes.BAD_REQUEST).json({ error: err });
+		} catch (err: any) {
+			res.status(StatusCodes.BAD_REQUEST).json({ error: err.message });
 		}
 	}
 
@@ -180,8 +181,8 @@ export default class Server {
 			const query = req.body;
 			const response = await this.facade.performQuery(query);
 			res.status(StatusCodes.OK).json({ result: response });
-		} catch (err) {
-			res.status(StatusCodes.BAD_REQUEST).json({ error: err });
+		} catch (err: any) {
+			res.status(StatusCodes.BAD_REQUEST).json({ error: err.message });
 		}
 	}
 }

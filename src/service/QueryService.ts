@@ -59,6 +59,7 @@ export class QueryService {
 		if (where === null || typeof where !== "object" || where instanceof Array)
 			throw new InsightError("WHERE is invalid");
 		const keys = Object.keys(where);
+		//console.log(keys);
 		if (keys.length > 1) throw new InsightError("More than one key in WHERE");
 		if (keys.length === 0) return;
 

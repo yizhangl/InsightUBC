@@ -150,7 +150,7 @@ export default class InsightFacade implements IInsightFacade {
 			const readPromises = jsonFiles.map(async (file) => {
 				try {
 					const data = await fs.readJson(`${folder}/${file}`);
-					return { id: data.id, data }; // Wrap with metadata for later processing
+					return { id: file.split(".")[0], data }; // Wrap with metadata for later processing
 				} catch (err) {
 					throw new InsightError(`Failed to load dataset from disk: ${err}`);
 				}
