@@ -36,14 +36,20 @@ export class ApplyService {
 			case "MIN":
 				return Math.min(...values);
 			case "AVG":
-				const avg = values
-					.map((v) => new Decimal(v))
-					.reduce((s, v) => s.plus(v), new Decimal(0))
-					.dividedBy(values.length);
+				const totalValue: Decimal = values
+					.map((d) => {
+						return new Decimal(d);
+					})
+					.reduce((a: Decimal, b: Decimal) => {
+						return a.add(b);
+					});
+				const avg = totalValue.toNumber() / values.length;
 				return Number(avg.toFixed(2));
 			case "SUM":
-				const sum = values.map((v) => new Decimal(v)).reduce((s, v) => s.plus(v), new Decimal(0));
-				return parseFloat(sum.toFixed(2));
+				const sum = values.reduce((a: number, b: number) => {
+					return a + b;
+				});
+				return Number(sum.toFixed(2));
 			case "COUNT":
 				return new Set(values).size;
 			default:
