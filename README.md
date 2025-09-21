@@ -7,6 +7,9 @@ For information about the project, autotest, and the checkpoints, see the course
 ## C3: Sections Insight Documentation
 ### Description
 **Section Insight** is a service that enables users to add, view, and manage datasets of course sections. It offers a user-friendly interface for browsing section lists, adding new dataset, and exploring three graphical insights derived from the data (1. show highest average pass rates by department Course. 2. show highest professor by passing number. 3. show average of a course over the years). Additionally, the service includes a REST API for programmatic access and interaction.
+
+<img width="1218" height="734" alt="Screenshot 2025-09-20 at 9 13 55 PM" src="https://github.com/user-attachments/assets/73c3e0d2-cc24-4445-a287-d9165f3fc7c5" />
+
 ### Video Link
 https://youtu.be/Tx3_kN-O9nk
 
